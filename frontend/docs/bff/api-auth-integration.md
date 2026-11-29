@@ -96,6 +96,7 @@ Cookie名は実装時に一つの定数として定義する。
 
 ## CSRFとXSS
 - Server ActionsはPOST、Next.jsのOriginとHostの照合、`SameSite=Strict`を組み合わせ、各操作で入力検証と認可を行う。
+- 更新要求はBFF共通境界でも同一Originを必須とし、Originの欠落・空・`null`・不正形式・不一致を操作前に403で拒否する。
 - 状態を変更するRoute Handlerを追加する場合は、Origin検証だけに依存せずSynchronizer Token PatternのCSRFトークンを実装する。
 - GET、HEAD、OPTIONSで状態を変更しない。
 - Client Componentsへ渡す値を最小化し、未信頼HTMLを直接描画しない。
