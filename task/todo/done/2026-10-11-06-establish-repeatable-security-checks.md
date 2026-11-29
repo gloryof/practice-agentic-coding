@@ -3,10 +3,12 @@
 APIとフロントエンドを対象に、既存コードのセキュリティ確認と、新たな脆弱性を継続して検知するための再実行可能な手順を整備する。
 
 ## ステータス
-- Status: Proposed
+- Status: Done
+- Updated: 2026-11-29 - CodexのDaybreak制限により、管理者の指示でDoneとして終了
+- 終了判断: 未完了事項の解消や追加検証の成功を示すものではなく、本文に記録した残課題と外部公開・実利用のブロックを維持する
 - Updated: 2026-10-11 - 起票
 - Updated: 2026-11-15 - 設計書の作成と方針整理を完了
-- 設計書: [情報漏洩対策の設計](../../docs/security/security-check-design.md)
+- 設計書: [情報漏洩対策の設計](../../../docs/security/security-check-design.md)
 - 完了済み: 検査対象、手動運用、検査方法、実行構成、結果判定の設計。
 - 完了済み: アプリ固有シナリオの接続、初回全体検査、小修正と再検査。
 - Updated: 2026-11-15 - 01〜05を子タスクへ分割し、06を親タスクに変更
@@ -17,7 +19,7 @@ APIとフロントエンドを対象に、既存コードのセキュリティ�
 - Updated: 2026-11-22 - 子タスク04の検査専用環境とZAP全4区分の実機検証を完了
 - Updated: 2026-11-23 - 子タスク05を完了し、残課題を関連TODOの07〜11へ分離
 - Updated: 2026-11-29 - 子タスク11のtrace ID検証と回帰確認を完了
-- 次の作業: 07の依存更新・検証の未完了記録と10のZAP候補について、残課題を解消する。
+- 終了時の未完了事項: 07の依存更新・検証と10のZAP候補の残課題は、各TODOの記録を維持する。
 
 ## 背景
 
@@ -45,16 +47,16 @@ High・Criticalの指摘と過去のHigh候補を受容しておらず、外部�
 
 以下の子タスクで実装と初回確認を進める。
 
-- [01: static検査基盤とnpm audit（完了）](done/2026-10-11-01-build-static-security-check-foundation.md)
-- [02: Trivyの導入と各種検査（完了）](done/2026-10-11-02-add-trivy-security-checks.md)
-- [03: Semgrepによるソース検査（完了）](done/2026-10-11-03-add-semgrep-source-checks.md)
-- [04: 検査用環境の起動・終了とZAP検査（完了）](done/2026-10-11-04-add-dynamic-security-checks.md)
-- [05: 初回の全体確認・指摘対応・再検査（完了）](done/2026-10-11-05-run-initial-security-review.md)
-- [07: Lighthouse CIの依存更新（管理者指定で終了、更新は未完了）](done/2026-10-11-07-remediate-lhci-dependencies.md)
-- [08: Docker通信の内包Java依存（学習用途でリスク許容し終了）](done/2026-10-11-08-replace-shaded-httpcomponents-transport.md)
-- [09: PostgreSQL・Redisイメージ更新（現状の対応範囲で完了）](done/2026-10-11-09-refresh-database-container-images.md)
-- [10: ZAP候補の評価と修正](2026-10-11-10-resolve-zap-findings.md)
-- [11: 外部trace IDの検証（完了）](done/2026-10-11-11-validate-external-trace-id.md)
+- [01: static検査基盤とnpm audit（完了）](2026-10-11-01-build-static-security-check-foundation.md)
+- [02: Trivyの導入と各種検査（完了）](2026-10-11-02-add-trivy-security-checks.md)
+- [03: Semgrepによるソース検査（完了）](2026-10-11-03-add-semgrep-source-checks.md)
+- [04: 検査用環境の起動・終了とZAP検査（完了）](2026-10-11-04-add-dynamic-security-checks.md)
+- [05: 初回の全体確認・指摘対応・再検査（完了）](2026-10-11-05-run-initial-security-review.md)
+- [07: Lighthouse CIの依存更新（管理者指定で終了、更新は未完了）](2026-10-11-07-remediate-lhci-dependencies.md)
+- [08: Docker通信の内包Java依存（学習用途でリスク許容し終了）](2026-10-11-08-replace-shaded-httpcomponents-transport.md)
+- [09: PostgreSQL・Redisイメージ更新（現状の対応範囲で完了）](2026-10-11-09-refresh-database-container-images.md)
+- [10: ZAP候補の評価と修正（管理者指定で終了、残課題あり）](2026-10-11-10-resolve-zap-findings.md)
+- [11: 外部trace IDの検証（完了）](2026-10-11-11-validate-external-trace-id.md)
 
 対応履歴はコミットとTODOで管理する。  
 検査結果ファイルの保存は必須にしない。

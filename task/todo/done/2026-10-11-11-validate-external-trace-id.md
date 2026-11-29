@@ -75,7 +75,7 @@ API・BFFの既存契約を確認し、BFFから任意形式の`X-Trace-Id`を�
 - dynamic: 検査専用DBのmigration・seed、API health、API E2E、ブラウザE2E、ZAP全4区分が完了。
 - 実行時ログ: 既知の合成資格情報・代表的な秘密情報形式の候補なし。
 - dynamicは既存のZAP候補が残るため終了コード`1`であり、指摘なしとは扱わない。
-- ZAPの残存候補は[既存の評価TODO](../2026-10-11-10-resolve-zap-findings.md)で追跡し、今回のtrace ID対応の未完了事項はない。
+- ZAPの残存候補は[既存の評価TODO](2026-10-11-10-resolve-zap-findings.md)で追跡し、今回のtrace ID対応の未完了事項はない。
 - 検査専用の所有資源は片付け済み。
 
 #### Flaky Risk Assessment

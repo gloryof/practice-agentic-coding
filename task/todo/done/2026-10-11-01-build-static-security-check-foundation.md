@@ -6,7 +6,7 @@
 - Status: Done
 - Updated: 2026-11-15 - 親タスクから分割
 - Updated: 2026-11-15 - static共通入口、Composeのnpm検査、終了判定と実行手順を実装・検証
-- 親タスク: [06: 全体管理](../2026-10-11-06-establish-repeatable-security-checks.md)
+- 親タスク: [06: 全体管理](2026-10-11-06-establish-repeatable-security-checks.md)
 - 設計書: [情報漏洩対策の設計](../../../docs/security/security-check-design.md)
 - 依存関係: なし
 

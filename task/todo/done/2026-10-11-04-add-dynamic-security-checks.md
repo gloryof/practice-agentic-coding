@@ -6,7 +6,7 @@
 - Status: Done
 - Updated: 2026-11-15 - 親タスクから分割
 - Updated: 2026-11-22 - 専用環境・ZAP・認証維持・所有資源の片付けを実装し、実機検証を完了
-- 親タスク: [06: 全体管理](../2026-10-11-06-establish-repeatable-security-checks.md)
+- 親タスク: [06: 全体管理](2026-10-11-06-establish-repeatable-security-checks.md)
 - 設計書: [情報漏洩対策の設計](../../../docs/security/security-check-design.md)
 - 依存関係: [01: 共通検査基盤（完了）](2026-10-11-01-build-static-security-check-foundation.md)
 

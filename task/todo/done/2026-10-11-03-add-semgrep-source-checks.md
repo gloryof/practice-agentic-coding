@@ -7,7 +7,7 @@
 - Updated: 2026-11-15 - 親タスクから分割
 - Updated: 2026-11-15 - 固定ルール、オフライン検査、代表例と未完了判定の検証を完了
 - Updated: 2026-11-15 - ユーザー指定で公開ルールを毎回オンライン取得する方式へ変更し、vendorを削除
-- 親タスク: [06: 全体管理](../2026-10-11-06-establish-repeatable-security-checks.md)
+- 親タスク: [06: 全体管理](2026-10-11-06-establish-repeatable-security-checks.md)
 - 設計書: [情報漏洩対策の設計](../../../docs/security/security-check-design.md)
 - 依存関係: [01: static検査基盤（完了）](2026-10-11-01-build-static-security-check-foundation.md)
 

@@ -4,7 +4,9 @@ ZAPでヘッダー不足と情報露出の候補が再現している。
 過去のHigh候補も含めて応答ごとに評価し、修正と再検査を行う。
 
 ## ステータス
-- Status: Proposed
+- Status: Done
+- Updated: 2026-11-29 - CodexのDaybreak制限により、管理者の指示でDoneとして終了
+- 終了判断: 未完了事項の解消や追加検証の成功を示すものではなく、本文に記録した残課題と外部公開・実利用のブロックを維持する
 - Updated: 2026-11-29 - 40018・30001を再現し、Action解析エラー・API未到達・BFFの正常継続を根拠に評価
 - Updated: 2026-11-29 - 情報露出候補10023・90022を旧版と現在版で比較し、汎用500への一致とOrigin対策後の解消を確認
 - Updated: 2026-11-29 - HTTP起動入口を追加し、早期308のヘッダー不足を実HTTP・3ブラウザ・dynamicで再確認
@@ -186,9 +188,9 @@ Next.js内のルーティング・認証処理は維持し、通常HTMLはリク
 - 早期308を含む今回の対象経路のヘッダー不足は解消したが、10202と後述の10106が残るためdynamicの終了コードは`1`とする。
 
 性能検査の起動コマンドとready判定も新しい入口へ統一した。  
-シェル構文は確認したが、[既存API・DB保護の課題](2026-10-25-02-protect-existing-api-during-frontend-performance-check.md)が残るため性能検査自体は実行していない。  
+シェル構文は確認したが、[既存API・DB保護の課題](../2026-10-25-02-protect-existing-api-during-frontend-performance-check.md)が残るため性能検査自体は実行していない。  
 依存パッケージは変更しておらず、必須の`npm run audit:high`は既知のHigh 4件・Moderate 11件で終了コード1だった。  
-依存の残課題は[07の未完了記録](done/2026-10-11-07-remediate-lhci-dependencies.md)と[開発ツールのModerate対応](2026-11-23-01-remediate-moderate-tooling-dependencies.md)を参照する。
+依存の残課題は[07の未完了記録](2026-10-11-07-remediate-lhci-dependencies.md)と[開発ツールのModerate対応](../2026-11-23-01-remediate-moderate-tooling-dependencies.md)を参照する。
 
 #### 追加で検出した10106の扱い
 
