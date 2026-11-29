@@ -16,6 +16,7 @@ def run_scenarios(deadline):
         ("API認証・失効・検索", [str(ROOT / "api/gradlew"), "-p", str(ROOT / "api"),
                              "e2eTest", "--rerun-tasks", "--tests", "*.LoginE2ETest",
                              "--tests", "*.LogoutE2ETest", "--tests", "*.BookItemSearchE2ETest",
+                             "--tests", "*.SecurityHeadersE2ETest",
                              "--console=plain"], ROOT),
         ("ブラウザ認証・予約・ヘッダー", ["node", "node_modules/@playwright/test/cli.js", "test",
                                       "--config=playwright.security.config.ts"], ROOT / "frontend"),

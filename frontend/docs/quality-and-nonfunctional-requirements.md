@@ -182,7 +182,8 @@
 - デプロイまたは実利用を開始する場合は、画面エラー、主要操作の試行数・成功率・処理時間、Core Web Vitalsを観測対象へ追加し、保持期間、通知、同意、マスキング、費用を決定する。
 
 ## セキュリティヘッダー
-- `MUST` production応答へリクエスト単位の予測困難なnonceを使うContent Security Policyを設定する。
+- `MUST` productionのアプリ画面応答へリクエスト単位の予測困難なnonceを使うContent Security Policyを設定する。
+- `MUST` Proxy対象外の資産・エラー応答には、スクリプト等の読み込みを許可しないCSPを既定で適用する。
 - `MUST` productionのCSPを次の許可範囲から開始し、第三者オリジンを既定で許可しない。
   - `default-src 'self'`
   - `script-src 'self' 'nonce-<request-nonce>' 'strict-dynamic'`

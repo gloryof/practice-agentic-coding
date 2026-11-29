@@ -33,6 +33,25 @@ test("productionレスポンスに安全なヘッダーとリクエストごと�
   expect(first.headers()["referrer-policy"]).toBe("no-referrer");
 });
 
+test("エラー応答と静的資産のエラーにも安全なヘッダーがある", async ({ request }) => {
+  for (const path of [
+    "/missing-security-check",
+    "/%00",
+    "/_next/static/missing.js",
+    "/_next/image?url=x&w=1&q=1",
+  ]) {
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status()).toBeGreaterThanOrEqual(400);
+    expect(response.headers()["x-content-type-options"]).toBe("nosniff");
+    expect(response.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
+    expect(response.headers()["x-powered-by"]).toBeUndefined();
+  }
+  const forbidden = await request.post("/register", { maxRedirects: 0 });
+  expect(forbidden.status()).toBe(403);
+  expect(forbidden.headers()["x-content-type-options"]).toBe("nosniff");
+  expect(forbidden.headers()["content-security-policy"]).toContain("'nonce-");
+});
+
 test("ブラウザからSpring APIへ直接通信しない", async ({ page }) => {
   const directRequests: string[] = [];
   page.on("request", (request) => {

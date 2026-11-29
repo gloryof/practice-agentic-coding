@@ -5,6 +5,7 @@ ZAPでヘッダー不足と情報露出の候補が再現している。
 
 ## ステータス
 - Status: Proposed
+- Updated: 2026-11-29 - 資産・エラー応答向けCSPとTomcat共通ヘッダー処理を追加し、早期リダイレクトの制約を特定
 - Updated: 2026-11-29 - 全更新操作のOrigin対照検査を追加し、Chromium・Firefox・WebKitで成功
 - Updated: 2026-11-29 - X-Powered-By無効化、固定ヘッダーの共通設定、Origin欠落・不正値の403拒否を実装し、フロント品質ゲート成功
 - Updated: 2026-11-23 - 初回セキュリティレビューから分離
@@ -78,3 +79,51 @@ prefetch指定と偽の転送Hostでも拒否することを確認した。
 
 JavaScript無効時の通常フォーム送信は、既存の`no-referrer`設定との組み合わせでOriginが`null`となり拒否されることを確認した。  
 今回選択した`null`拒否は維持するが、JavaScript無効時の導線の扱いは本TODOの残る評価事項とする。
+
+### ヘッダー不足の修正と残る経路
+
+BFFの通常画面・通常404・403は、リクエストごとのnonce付きCSPとnosniffを維持する。  
+Proxy対象外の静的資産404と画像処理400には、固定ヘッダー設定で読み込みを許可しないCSPを追加した。  
+通常HTMLへのCSP上書きとnonceの変化はブラウザE2Eで確認した。
+
+APIはTomcatのEngine Valveでnosniffと実行を許可しないCSPを設定する。  
+通常の200、認証失敗401、不正なpercent符号化を含むパスの400でヘッダーを確認する実HTTPテストを追加し、dynamicのAPIシナリオへ接続した。  
+Spring境界内に実装を閉じ、HTTPメソッド・認証契約・業務処理の依存方向は変更しない。
+
+[Spring Securityのヘッダー機能](https://docs.spring.io/spring-security/reference/servlet/exploits/headers.html)も比較した。  
+現状は`spring-security-crypto`のみを利用しており、Webセキュリティチェーンは未導入である。  
+今回はアプリへのマッピング前の400にも付与するため、Tomcat共通経路での実測を根拠にValveを採用した。
+
+Next.jsが設定・Proxy適用前に返す308（`//search`、`/search/`等）では、CSPとnosniffが引き続き欠落する。  
+これらはHTMLではなく正規化先のパスを本文とする応答だが、ヘッダーが付いたとは扱わず、既存のヘッダー不足として追跡する。  
+全応答への付与には起動構成・前段のHTTP処理の検討が必要であり、今回リスク受容は追加しない。
+
+#### QAレビュー
+
+以下は`qa-test-reviewer`の固定出力契約との互換性のため英語見出しを維持する。
+
+##### Key Findings
+
+- ブロッキング指摘なし。
+- Valveが下流処理の前にヘッダーを設定する順序と、実HTTPでの正常・拒否応答を分けて検証する。
+
+##### Severity Assessment
+
+- 単体テストだけではServlet前の400を保証できないため、実HTTPテストで補完する。
+
+##### Recommended Test Improvements
+
+- ヘッダー検査をdynamicへ接続し、既存のnonce検査と資産エラー検査を維持する。
+
+##### Verification Plan
+
+- API・フロント品質ゲートは成功（`work/logs/api/check.log`、`work/logs/frontend/check.log`）。
+- APIの実HTTPヘッダー検査3件、BFFの基盤・ヘッダー検査4件は成功した。
+- dynamicのAPI・ブラウザシナリオ、ZAP全4区分、実行時ログ検査が完了し、所有資源を片付けた。
+- ZAPで10021・10038・10037の候補は出なかったが、10202が残るため終了コード`1`を維持する。
+- 今回10023・90022も出なかったが、過去の情報露出候補の根拠確認が完了したとは扱わない。
+- 早期リダイレクトの欠落は成功扱いにしない。
+
+##### Flaky Risk Assessment
+
+- 単体テストに外部依存や待機を加えず、実HTTP検査は所有確認された専用環境で実行する。

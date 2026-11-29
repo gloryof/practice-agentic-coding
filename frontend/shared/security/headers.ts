@@ -1,5 +1,9 @@
 import { Buffer } from "node:buffer";
 
+// Proxyが処理しない資産・エラー応答は、文書としての実行を許可しない。
+export const FALLBACK_CONTENT_SECURITY_POLICY =
+  "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+
 export const SECURITY_HEADER_VALUES = Object.freeze({
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "no-referrer",
