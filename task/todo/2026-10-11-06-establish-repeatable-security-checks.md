@@ -16,7 +16,8 @@ APIとフロントエンドを対象に、既存コードのセキュリティ�
 - Updated: 2026-11-15 - Semgrep公開ルールを毎回オンライン取得へ変更し、検査コンテナの通信遮断を維持
 - Updated: 2026-11-22 - 子タスク04の検査専用環境とZAP全4区分の実機検証を完了
 - Updated: 2026-11-23 - 子タスク05を完了し、残課題を関連TODOの07〜11へ分離
-- 次の作業: 07〜11の依存更新・ZAP候補・trace IDの残課題を解消する。
+- Updated: 2026-11-29 - 子タスク11のtrace ID検証と回帰確認を完了
+- 次の作業: 07の依存更新・検証の未完了記録と10のZAP候補について、残課題を解消する。
 
 ## 背景
 
@@ -53,7 +54,7 @@ High・Criticalの指摘と過去のHigh候補を受容しておらず、外部�
 - [08: Docker通信の内包Java依存（学習用途でリスク許容し終了）](done/2026-10-11-08-replace-shaded-httpcomponents-transport.md)
 - [09: PostgreSQL・Redisイメージ更新（現状の対応範囲で完了）](done/2026-10-11-09-refresh-database-container-images.md)
 - [10: ZAP候補の評価と修正](2026-10-11-10-resolve-zap-findings.md)
-- [11: 外部trace IDの検証](2026-10-11-11-validate-external-trace-id.md)
+- [11: 外部trace IDの検証（完了）](done/2026-10-11-11-validate-external-trace-id.md)
 
 対応履歴はコミットとTODOで管理する。  
 検査結果ファイルの保存は必須にしない。

@@ -37,7 +37,7 @@ static・dynamicと補完レビューを実施し、小規模な修正と再検�
 | SEC-03 | PostgreSQL・Redis | Critical/High/Medium | PostgreSQL 559件、Redis 1件 | OS・内包ツールの条件別評価が必要 | [09で削減・検証し、学習用途の残存リスクを許容して完了](2026-10-11-09-refresh-database-container-images.md) |
 | SEC-04 | BFF・API応答 | Medium/Low | ZAPのヘッダー・エラー・CSRF候補 | 防御不足・構成識別・エラー情報の露出候補 | [10で応答単位に評価](../2026-10-11-10-resolve-zap-findings.md) |
 | SEC-05 | API例外ログ | Medium | 例外本文・cause・要求URIをそのまま記録していた | 入力値・DBエラー等のログへの混入 | 今回修正、回帰テストを追加 |
-| SEC-06 | 外部trace ID | Medium | 未検証の要求ヘッダーをMDCへ設定 | 個人情報や過大な識別子のログ混入 | [11で形式・長さを制限](../2026-10-11-11-validate-external-trace-id.md) |
+| SEC-06 | 外部trace ID | Medium | 未検証の要求ヘッダーをMDCへ設定 | 個人情報や過大な識別子のログ混入 | [11で形式・長さを制限（完了）](2026-10-11-11-validate-external-trace-id.md) |
 | SEC-07 | ESLint設定 | Low | Semgrepのdetect-redos監査候補 | 入力は管理下のローカルソースで、Web要求から直接到達しない | TypeScriptの字句解析へ置換し、候補0件を確認 |
 
 ## Severity Assessment
@@ -158,7 +158,7 @@ task/todo/done/2026-10-11-07-remediate-lhci-dependencies.md
 task/todo/done/2026-10-11-08-replace-shaded-httpcomponents-transport.md
 task/todo/done/2026-10-11-09-refresh-database-container-images.md
 task/todo/2026-10-11-10-resolve-zap-findings.md
-task/todo/2026-10-11-11-validate-external-trace-id.md
+task/todo/done/2026-10-11-11-validate-external-trace-id.md
 task/todo/done/2026-10-11-02-add-trivy-security-checks.md
 task/todo/done/2026-10-11-03-add-semgrep-source-checks.md
 task/todo/done/2026-10-11-04-add-dynamic-security-checks.md

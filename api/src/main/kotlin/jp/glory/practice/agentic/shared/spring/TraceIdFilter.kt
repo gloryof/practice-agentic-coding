@@ -9,13 +9,17 @@ import org.springframework.web.filter.OncePerRequestFilter
 import java.util.UUID
 
 @Component
-class TraceIdFilter : OncePerRequestFilter() {
+class TraceIdFilter(
+    private val traceIdValidator: TraceIdValidator,
+) : OncePerRequestFilter() {
     override fun doFilterInternal(
         request: HttpServletRequest,
         response: HttpServletResponse,
         filterChain: FilterChain,
     ) {
-        val traceId = request.getHeader(TRACE_ID_HEADER)?.takeIf { it.isNotBlank() } ?: UUID.randomUUID().toString()
+        val traceId =
+            request.getHeader(TRACE_ID_HEADER)?.takeIf { traceIdValidator.isValid(it) }
+                ?: UUID.randomUUID().toString()
         MDC.put(TRACE_ID_MDC_KEY, traceId)
         response.setHeader(TRACE_ID_HEADER, traceId)
         try {
