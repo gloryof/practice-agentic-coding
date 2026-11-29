@@ -81,14 +81,14 @@ def review(baseline=False):
     return 1 if findings else 0
 
 
-def main():
+def main(review_callback=None, seconds=300):
     os.umask(0o077)
     baseline = sys.argv[1:] == ["--baseline-port-13000"]
     if sys.argv[1:] and not baseline:
         raise scan.ScanFailure("不正な引数")
     if baseline:
         scan.BFF = "http://host.docker.internal:13000"
-    scan.DEADLINE = time.monotonic() + 300
+    scan.DEADLINE = time.monotonic() + seconds
     with tempfile.TemporaryDirectory(prefix="registration-review-") as directory:
         with (Path(directory) / "zap.log").open("w") as log:
             process = subprocess.Popen([
@@ -113,7 +113,7 @@ def main():
                 if baseline:
                     # 旧版比較だけに使う固定ポート。通常の検査入口の制限は変更しない。
                     scan.zap("script", "action", "disable", scriptName="security-sender")
-                return review(baseline)
+                return review_callback() if review_callback else review(baseline)
             finally:
                 process.terminate()
                 try:

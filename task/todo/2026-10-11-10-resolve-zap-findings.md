@@ -5,6 +5,7 @@ ZAPでヘッダー不足と情報露出の候補が再現している。
 
 ## ステータス
 - Status: Proposed
+- Updated: 2026-11-29 - 40018・30001を再現し、Action解析エラー・API未到達・BFFの正常継続を根拠に評価
 - Updated: 2026-11-29 - 情報露出候補10023・90022を旧版と現在版で比較し、汎用500への一致とOrigin対策後の解消を確認
 - Updated: 2026-11-29 - HTTP起動入口を追加し、早期308のヘッダー不足を実HTTP・3ブラウザ・dynamicで再確認
 - Updated: 2026-11-29 - 資産・エラー応答向けCSPとTomcat共通ヘッダー処理を追加し、早期リダイレクトの制約を特定
@@ -37,8 +38,9 @@ CSRFトークン不在という検出だけでは既存の代替統制の破綻�
 通常画面以外のCSP・nosniff不足やエラー本文の候補は、応答単位の影響を評価する必要がある。
 
 子タスク04の途中設定で出た`40018`のHigh候補と`30001`のMedium候補は、署名済みActionメタデータの変形を含んでいた。  
-最終設定では署名メタデータを変形せず、同じ候補は再現しなかったが、過去の応答根拠を保存していないため誤検知と確定できない。  
-この未確認を設定変更で解消済みとは扱わない。
+最終設定では署名メタデータを変形せず、同じ候補は再現しなかった。  
+今回、別の再現用検査で同じ2ルールの候補を再現し、後述のAPI到達・再送・BFFの正常継続を根拠に評価した。  
+当時の個別通信は保存されておらず、過去の全要求との同一性までは保証しない。
 
 ## 完了条件
 
@@ -266,10 +268,93 @@ docker compose --project-directory . --project-name security-check --file compos
 過去の全候補を一律に誤検知と断定せず、再現した検出理由と現在の登録経路での解消を根拠に、今回の情報露出候補の評価を完了する。  
 追加した本文検査は代表的な内部パス・スタック・合成パスワードを対象とし、未知の情報漏洩の不存在を保証しない。  
 未分類の500、非汎用エラー本文、検出理由の変化、登録経路の変更があれば再評価し、新しい候補を未確認のまま除外しない。  
-40018・30001の調査、10202の代替統制、JavaScript無効時の導線と外部公開ブロックは維持する。
+40018・30001の評価は後述する。  
+10202の代替統制、JavaScript無効時の導線と外部公開ブロックは維持する。
 
 #### QAレビュー
 
 `qa-test-reviewer`の観点で、例外情報のAction結果・ログへの非露出と検査結果の非表示性を確認した。  
 ブロッキング指摘はなく、単体テストには外部通信・待機を加えず、実通信は固定版ZAPの評価へ分離した。  
 分類できない500は成功扱いにせず未完了とし、本文を出力しない。
+
+### 40018・30001の再現評価
+
+署名済みAction情報を変形する独立した検査で、40018のHighと30001のMediumを再現した。  
+今回再現した両候補は登録フォームのAction情報を対象とし、汎用500応答と接続終了を伴ったが、下記の比較からSQL実行・メモリ破損を示すものではなくAction情報の解析エラーへの検出と判断した。  
+本体の追加修正やルールの無効化は行わず、通常検査の署名済みAction情報の保持と、再現用の評価手順を分けて維持する。
+
+以下の英語見出しはセキュリティ・QAレビュースキルの固定出力契約との互換性のため維持する。
+
+#### Key Findings
+
+- SEC-ACT-01（自動判定High）: 固定版ZAP 2.17.0・ascanrules 84.0.0の40018と30001だけを有効にし、51要求を直列に実行して両候補を再現した。
+- 候補のパラメータはいずれも署名済みAction情報で、応答本文は`Internal Server Error`との完全一致だった。
+- 再送12件は登録APIに到達せず、前後の正常な対照操作2件だけがAPIへ到達した。
+- 各要求後のBFFは200で応答し、検査前後のリスナーPIDは同一だった。
+
+#### Severity Assessment
+
+[40018の公式実装](https://github.com/zaproxy/zap-extensions/blob/main/addOns/ascanrules/src/main/java/org/zaproxy/zap/extension/ascanrules/SqlInjectionScanRule.java)は応答差やSQLエラー等から候補を判定する。  
+今回の条件付き入力は真偽どちらでも同一の汎用500となり、SQL構文を含まない不正な直列化情報でも同じ本文になった。  
+再送中のBFFログを前後で比較すると、登録API呼び出しは対照操作分の2件だけであり、12件の変形要求はAPI・DBへの到達前に失敗した。  
+応答時間の中央値も各区分で8.69〜13.99ミリ秒で、SQL条件の真偽で一貫した遅延は見られなかった。  
+時間だけを安全性の証明には使わず、API未到達と入力の扱いを主根拠とする。
+
+[30001の公式実装](https://github.com/zaproxy/zap-extensions/blob/main/addOns/ascanrules/src/main/java/org/zaproxy/zap/extension/ascanrules/BufferOverflowScanRule.java)は2100文字の入力に対する500と`Connection: close`で候補を出す。  
+今回の再現検査では元要求も接続終了を指定しており、接続終了自体はプロセス異常の証拠にならない。  
+別途2100文字のAction情報を3回送ると400で拒否され、その都度後続要求は200、PIDも変わらなかった。
+
+| 再送区分 | 回数 | 応答 | 本文・後続状態 |
+| --- | --- | --- | --- |
+| 通常の不正な直列化情報 | 3 | 500 | 汎用本文・後続200 |
+| 条件が真となるSQL風の情報 | 3 | 500 | 同じ汎用本文・後続200 |
+| 条件が偽となるSQL風の情報 | 3 | 500 | 同じ汎用本文・後続200 |
+| 2100文字の情報 | 3 | 400 | 拒否・後続200 |
+| 前後の正常なAction | 2 | 303・200 | 登録成立・重複の業務応答 |
+
+今回の候補はDAOへ到達する前の解析エラーであり、DAOの保存・検索契約の検査とは分けて評価する。  
+アプリの実装は変更していない。
+
+#### Recommended Fixes
+
+再現したパターンを、SQL Injection・Buffer Overflowの実害を示さない検出として評価を完了する。  
+独立した再現用検査は候補を出したまま終了コード1を返し、通常の検査結果から候補を隠す変更は行わない。  
+通常検査の設定変更だけではなく、API未到達、再送応答、PID、後続要求の正常応答を判断根拠にする。
+
+#### Verification Plan
+
+- API品質ゲート: 成功（`work/logs/api/check.log`）。
+- 再現用能動検査: 51要求でHigh・Mediumを各1件検出し、終了コード1。
+- 再送比較: 12件の変形と前後の対照2件が完了し、API呼び出しは対照分2件、リスナーPIDは不変。
+- 再現用検査の単体テスト3件と共通の登録応答評価の単体テスト4件は成功。
+- 実行時ログ: 既知の合成資格情報・代表的な秘密情報形式の候補なし。
+- 検査専用環境はmigration・seed・API healthが成功し、終了後に所有資源を片付けた。
+
+再確認は検査専用ランナーで準備・所有権を確認した環境だけで行う。  
+各コマンドは環境を起動・停止しないため、終了時は同じランナーから片付ける。
+
+```shell
+docker compose --project-directory . --project-name security-check --file compose.security.yml run --rm --no-deps -T --entrypoint python3 zap /checks/action_metadata_review.py
+docker compose --project-directory . --project-name security-check --file compose.security.yml run --rm --no-deps -T --entrypoint python3 zap /checks/action_metadata_review.py --replay-only
+docker compose --project-directory . --project-name security-check --file compose.security.yml run --rm --no-deps -T --entrypoint python3 zap /checks/test_action_metadata_review.py
+```
+
+API到達を確認する際は、所有中の`work/security/<run_id>/bff.log`から`spring_api_request`かつ登録APIのrouteを持つイベント数を再送コマンドの前後で比較する。  
+同時に別の検査・操作を実行せず、対照分2件だけ増えることを確認する。  
+本文・資格情報・パラメータ値は出力せず、リスナーPIDも一致判定だけを記録する。
+
+#### Residual Risks
+
+当時の生の通信がないため、今回再現した候補と過去の個別要求との同一性を断定しない。  
+過去の記録は削除せず、再現したパラメータ種別・検出ルール・応答と現在の到達境界を根拠に扱いを確定した。  
+通常の入力項目で同じ候補が出る、変形要求がAPIへ到達する、非汎用のエラー、PID変更、後続応答異常があれば再評価する。  
+新たなHigh・Criticalの受容や、外部公開・実利用の許可は含めない。  
+残る作業は10202の代替統制・JavaScript無効時の導線の整理と、10106を含む全体の完了判断である。
+
+#### QAレビュー
+
+- Key Findings: ブロッキング指摘なし。
+- Severity Assessment: 再現した候補は指摘として維持し、未完了・要求数ゼロを成功扱いにしない。
+- Recommended Test Improvements: 検査処理の非表示性・判定の回帰テストを追加した。
+- Verification Plan: 実通信による再現評価とモックによる検査制御のテストを分け、どちらも成功した。
+- Flaky Risk Assessment: 経過時間を単体テストの合否に使わず、外部の再送比較では補助情報として記録する。
