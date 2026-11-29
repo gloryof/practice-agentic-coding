@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { request as httpRequest, type IncomingHttpHeaders } from "node:http";
 
 test("基盤ページと公開ヘルスチェックが応答する", async ({ page, request }) => {
   const browserErrors: string[] = [];
@@ -51,6 +52,45 @@ test("エラー応答と静的資産のエラーにも安全なヘッダーが�
   expect(forbidden.headers()["x-content-type-options"]).toBe("nosniff");
   expect(forbidden.headers()["content-security-policy"]).toContain("'nonce-");
 });
+
+test("Next.jsの早期リダイレクトにも安全なヘッダーがある", async ({ baseURL }) => {
+  const origin = new URL(baseURL ?? "http://127.0.0.1:3000");
+  for (const [path, destination] of [
+    ["//search", "/search"],
+    ["/search/", "/search"],
+    ["/search\\", "/search/"],
+  ]) {
+    const response = await rawGet(origin, path);
+    expect(response.status).toBe(308);
+    expect(response.headers.location).toBe(destination);
+    expect(response.headers["x-content-type-options"]).toBe("nosniff");
+    expect(response.headers["content-security-policy"]).toContain("default-src 'none'");
+    expect(response.headers["x-frame-options"]).toBe("DENY");
+    expect(response.headers["x-powered-by"]).toBeUndefined();
+  }
+});
+
+// URLコンストラクターやfetchに変形パスを正規化させず、受信した応答を確認する。
+function rawGet(
+  origin: URL,
+  path: string,
+): Promise<{ status: number; headers: IncomingHttpHeaders }> {
+  return new Promise((resolve, reject) => {
+    const request = httpRequest(
+      { hostname: origin.hostname, port: origin.port, path },
+      (response) => {
+        response.on("error", reject);
+        response.on("end", () =>
+          resolve({ status: response.statusCode ?? 0, headers: response.headers }),
+        );
+        response.resume();
+      },
+    );
+    request.setTimeout(5_000, () => request.destroy(new Error("HTTP応答がタイムアウトしました")));
+    request.on("error", reject);
+    request.end();
+  });
+}
 
 test("ブラウザからSpring APIへ直接通信しない", async ({ page }) => {
   const directRequests: string[] = [];

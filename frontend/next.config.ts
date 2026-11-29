@@ -6,7 +6,6 @@ import {
 
 const nextConfig: NextConfig = {
   agentRules: false,
-  output: "standalone",
   typedRoutes: true,
   poweredByHeader: false,
   headers() {

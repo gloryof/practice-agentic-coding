@@ -26,7 +26,7 @@
     "api:types:generate": "node scripts/generate-openapi-types.mjs",
     "api:types:check": "node scripts/check-openapi-types.mjs",
     "build": "next build --webpack && node scripts/check-client-bundle.mjs",
-    "start": "next start",
+    "start": "NODE_ENV=production node server.mjs",
     "storybook": "storybook dev -p 6006",
     "build:storybook": "storybook build",
     "test:storybook": "vitest run --config vitest.storybook.config.ts",

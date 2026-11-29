@@ -15,7 +15,7 @@ module.exports = {
       puppeteerScript: "./scripts/lhci-auth.cjs",
       startServerCommand:
         "SPRING_API_BASE_URL=http://127.0.0.1:8080 BFF_PUBLIC_ORIGIN=http://127.0.0.1:3000 npm run start",
-      startServerReadyPattern: "Ready",
+      startServerReadyPattern: "bff_http_ready",
       settings: {
         disableStorageReset: true,
         formFactor: "mobile",

@@ -42,7 +42,7 @@ npx lhci autorun
 
 SPRING_API_BASE_URL=http://127.0.0.1:8080 \
   BFF_PUBLIC_ORIGIN=http://127.0.0.1:3000 \
-  ./node_modules/.bin/next start > test-results/performance-bff.log 2>&1 &
+  NODE_ENV=production node server.mjs > test-results/performance-bff.log 2>&1 &
 bff_process_pid=$!
 for attempt in {1..60}; do
   if ! kill -0 "${bff_process_pid}" 2>/dev/null; then

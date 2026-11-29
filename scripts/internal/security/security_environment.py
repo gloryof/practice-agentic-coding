@@ -211,8 +211,8 @@ class Environment:
         api = self.spawn(["java", "-jar", str(jars[0])], "api", environment=database)
         self.servers.append(api)
         self.healthy(api, "http://127.0.0.1:8080/actuator/health", api=True)
-        bff = self.spawn(["node", "node_modules/next/dist/bin/next", "start", "--hostname", "0.0.0.0"],
-                         "bff", cwd=frontend, environment=bff_env)
+        bff = self.spawn(["node", "server.mjs"],
+                         "bff", cwd=frontend, environment={**bff_env, "NODE_ENV": "production"})
         self.servers.append(bff)
         self.healthy(bff, "http://127.0.0.1:3000")
         if api.poll() is not None or bff.poll() is not None:
