@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import { isSameOrigin } from "@/shared/security/origin";
 
 import {
   buildContentSecurityPolicy,
@@ -20,7 +21,12 @@ export function proxy(request: NextRequest): NextResponse {
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", contentSecurityPolicy);
 
-  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  const unsafeMethod = !["GET", "HEAD", "OPTIONS"].includes(request.method);
+  const expectedOrigin = `${request.nextUrl.protocol}//${request.headers.get("host")}`;
+  const response =
+    unsafeMethod && !isSameOrigin(request.headers.get("origin"), expectedOrigin)
+      ? new NextResponse(null, { status: 403 })
+      : NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", contentSecurityPolicy);
   for (const [name, value] of Object.entries(SECURITY_HEADER_VALUES)) {
     response.headers.set(name, value);
@@ -35,10 +41,6 @@ export const config = {
   matcher: [
     {
       source: "/((?!_next/static|_next/image|favicon.ico).*)",
-      missing: [
-        { type: "header", key: "next-router-prefetch" },
-        { type: "header", key: "purpose", value: "prefetch" },
-      ],
     },
   ],
 };
