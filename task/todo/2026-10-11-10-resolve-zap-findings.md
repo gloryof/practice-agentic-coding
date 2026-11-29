@@ -5,6 +5,7 @@ ZAPでヘッダー不足と情報露出の候補が再現している。
 
 ## ステータス
 - Status: Proposed
+- Updated: 2026-11-29 - 情報露出候補10023・90022を旧版と現在版で比較し、汎用500への一致とOrigin対策後の解消を確認
 - Updated: 2026-11-29 - HTTP起動入口を追加し、早期308のヘッダー不足を実HTTP・3ブラウザ・dynamicで再確認
 - Updated: 2026-11-29 - 資産・エラー応答向けCSPとTomcat共通ヘッダー処理を追加し、早期リダイレクトの制約を特定
 - Updated: 2026-11-29 - 全更新操作のOrigin対照検査を追加し、Chromium・Firefox・WebKitで成功
@@ -193,4 +194,82 @@ Next.js内のルーティング・認証処理は維持し、通常HTMLはリク
 [公式定義](https://www.zaproxy.org/docs/alerts/10106/)はHTTPのみで配信されるサイトであり、今回の合成データ専用HTTP検査環境の構成に一致する。  
 ヘッダー不足や新たな情報露出と同一視せず、今回HTTPSやHSTSをローカルHTTPへ追加しない。  
 外部公開・実利用のブロックは維持し、公開を検討する前にTLS構成とHTTPSへの誘導を再評価する。  
-過去の情報露出・40018・30001、10202の代替統制評価、JavaScript無効時の導線は引き続き本TODOの残課題である。
+過去の40018・30001、10202の代替統制評価、JavaScript無効時の導線は引き続き本TODOの残課題である。
+
+### 登録応答の情報露出候補の評価
+
+10023・90022について、Origin対策前のコミット`ccf783a`の隔離コピーと現在版を比較した。  
+旧版は別ポート13000で起動し、API・DB・Redisは所有確認された合成データ専用の検査環境だけを使用した。  
+現在版と旧版の`package-lock.json`に差分はなく、Next.js 16.4.6と固定ZAP 2.17.0・pscanrules 77.0.0を使った。  
+生の要求・応答、資格情報、Action情報は共有出力やGitに保存せず、旧版コピーとログは比較後に削除した。
+
+以下は`security-engineer-reviewer`の固定出力契約との互換性のため英語見出しを維持する。
+
+#### Key Findings
+
+- SEC-ERR-01（再現した候補はLow）: 旧版への不正Origin要求は、本文が`Internal Server Error`だけの500となり、10023・90022をともに再現した。
+- 10023の根拠は汎用エラー本文、90022の根拠は`HTTP/1.1 500 Internal Server Error`のステータス行だった。
+- 現在版の同じ不正OriginとOrigin欠落は403となり、両候補は出なかった。
+- 入力不備と重複登録は200、壊れた署名済みAction情報は400となり、旧版・現在版とも両候補は出なかった。
+
+| 要求区分 | 旧版 | 現在版 | 現在版の10023・90022 |
+| --- | --- | --- | --- |
+| 有効な登録（対照） | 303 | 303 | 対照操作が成立 |
+| 不正Origin | 500・両候補Low | 403 | なし |
+| Origin欠落 | 200・重複登録エラー | 403 | なし |
+| 入力不備 | 200 | 200 | なし |
+| 重複登録 | 200 | 200 | なし |
+| 壊れたAction情報 | 400 | 400 | なし |
+
+#### Severity Assessment
+
+固定イメージ内の`xml/debug-error-messages.txt`には`Internal Server Error`が含まれ、10023はこの汎用文字列だけでも発火する。  
+90022も500ステータスだけでLowを出すため、これらの検出だけでは内部情報の漏洩を証明しない。  
+再現した旧版500の本文は汎用文字列との完全一致で、内部パス・スタック・パスワードを含まなかった。  
+この再現経路は情報露出の実害を示すものではなく、現在は共通Origin検証で操作前に拒否されている。
+
+検出実装は[10023の公式ソース](https://github.com/zaproxy/zap-extensions/blob/main/addOns/pscanrules/src/main/java/org/zaproxy/zap/extension/pscanrules/InformationDisclosureDebugErrorsScanRule.java)と[90022の公式ソース](https://github.com/zaproxy/zap-extensions/blob/main/addOns/pscanrules/src/main/java/org/zaproxy/zap/extension/pscanrules/ApplicationErrorScanRule.java)を照合し、辞書と実際の判定は固定版コンテナで確認した。
+
+#### Recommended Fixes
+
+追加の本体修正は不要と判断し、既存のOrigin拒否と許可済みのAction状態へのエラー変換を維持する。  
+検出を消すためだけの文言変更、ルール無効化、候補の一括除外は行わない。  
+API・制限ストアの内部例外に対し、Action結果とログへ例外メッセージ・スタック・パスワードを含めない回帰テストを追加した。  
+レンダリング境界、機能境界、秘密情報、対応ブラウザの規則を確認し、業務仕様と本体コードは変更していない。
+
+#### Verification Plan
+
+- フロント品質ゲート: 成功（`work/logs/frontend/check.log`）。
+- 固定版ZAPによる現在版の登録応答5区分: 完了・両候補なしで終了コード0。
+- 旧版比較: 不正Originの汎用500で両候補Lowを再現し、指摘ありの終了コード1を維持した。
+- 評価処理の単体テスト4件: 成功。
+- 単体テストは汎用500と内部詳細の区別、パスワード検出、出力への値の混入防止、分類できない500の未完了判定を確認した。
+- 実行時ログ検査: 既知の合成資格情報・代表的な秘密情報形式の候補なし。
+- 検査用API・BFF・DB・Redisと旧版BFFの所有資源・一時コピーは片付け済み。
+
+現在版の再確認は、検査専用環境をランナーで起動して所有権を確認した後、次を実行する。  
+検査処理は環境を起動・停止しないため、終了後は同じランナーで片付ける。
+
+```shell
+docker compose --project-directory . --project-name security-check --file compose.security.yml run --rm --no-deps -T --entrypoint python3 zap /checks/registration_error_review.py
+docker compose --project-directory . --project-name security-check --file compose.security.yml run --rm --no-deps -T --entrypoint python3 zap /checks/test_registration_error_review.py
+```
+
+旧版比較には`git archive ccf783a frontend`から非公開の一時コピーを作り、同じ実行依存でビルドして13000だけに起動する。  
+同じ検査コマンド末尾へ`--baseline-port-13000`を加えると、旧版の期待状態で比較する。  
+この比較モードだけは固定ポート13000の旧版へ要求を送るため、通常のZAP用senderを当該一時コンテナ内で無効にする。  
+通常のdynamicや現在版の検査ではsenderの制限を維持する。
+
+#### Residual Risks
+
+当時の生の通信記録がないため、過去の個別要求と今回の再現要求の同一性は保証しない。  
+過去の全候補を一律に誤検知と断定せず、再現した検出理由と現在の登録経路での解消を根拠に、今回の情報露出候補の評価を完了する。  
+追加した本文検査は代表的な内部パス・スタック・合成パスワードを対象とし、未知の情報漏洩の不存在を保証しない。  
+未分類の500、非汎用エラー本文、検出理由の変化、登録経路の変更があれば再評価し、新しい候補を未確認のまま除外しない。  
+40018・30001の調査、10202の代替統制、JavaScript無効時の導線と外部公開ブロックは維持する。
+
+#### QAレビュー
+
+`qa-test-reviewer`の観点で、例外情報のAction結果・ログへの非露出と検査結果の非表示性を確認した。  
+ブロッキング指摘はなく、単体テストには外部通信・待機を加えず、実通信は固定版ZAPの評価へ分離した。  
+分類できない500は成功扱いにせず未完了とし、本文を出力しない。

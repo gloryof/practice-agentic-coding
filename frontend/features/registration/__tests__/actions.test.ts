@@ -173,4 +173,24 @@ describe("registrationAction", () => {
       code: "unexpected",
     });
   });
+
+  it.each(["api", "limit_store"])("%sの内部例外をAction結果とログへ含めない", async (source) => {
+    const sensitive = "synthetic-internal-detail";
+    const error = new Error(sensitive);
+    error.stack = `Error: ${sensitive}\n at save (node_modules/synthetic/store.js:1:2)`;
+    if (source === "api") mocks.registerWithSpringApi.mockRejectedValue(error);
+    else mocks.consumeRegistrationLimit.mockRejectedValue(error);
+
+    const result = await registrationAction({ status: "idle" }, validForm());
+
+    expect(result).toEqual({
+      status: "error",
+      code: source === "api" ? "unexpected" : "temporarily_unavailable",
+    });
+    expect(JSON.stringify(result)).not.toContain(sensitive);
+    const logs = JSON.stringify(mocks.logBffEvent.mock.calls);
+    expect(logs).not.toContain(sensitive);
+    expect(logs).not.toContain("node_modules");
+    expect(logs).not.toContain("ValidPassword1!");
+  });
 });
