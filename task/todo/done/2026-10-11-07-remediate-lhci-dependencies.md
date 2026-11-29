@@ -44,7 +44,7 @@ API品質ゲートとAPI E2Eでバックエンドの回帰を確認し、フロ�
 - [公式変更履歴](https://github.com/GoogleChrome/lighthouse-ci/releases)で確認した0.16系のLighthouse 13移行とproxy-agent更新について、待機期間を満たす依存の組み合わせで検証する。
 - `npm explain`で各経路を確認し、安易なダウングレードや`--force`を使わず更新する。
 - npm依存検査、署名検査、フロント品質ゲートを再実行する。
-- 性能検査は[既存API・DB保護のTODO](../2026-10-25-02-protect-existing-api-during-frontend-performance-check.md)を解決してから実施する。
+- 性能検査は[既存API・DB保護のTODO](../2027-10-01-01-protect-existing-api-during-frontend-performance-check.md)を解決してから実施する。
 
 ## 2026-11-23の再調査結果
 

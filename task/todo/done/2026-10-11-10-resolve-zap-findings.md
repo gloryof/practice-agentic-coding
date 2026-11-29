@@ -188,9 +188,9 @@ Next.js内のルーティング・認証処理は維持し、通常HTMLはリク
 - 早期308を含む今回の対象経路のヘッダー不足は解消したが、10202と後述の10106が残るためdynamicの終了コードは`1`とする。
 
 性能検査の起動コマンドとready判定も新しい入口へ統一した。  
-シェル構文は確認したが、[既存API・DB保護の課題](../2026-10-25-02-protect-existing-api-during-frontend-performance-check.md)が残るため性能検査自体は実行していない。  
+シェル構文は確認したが、[既存API・DB保護の課題](../2027-10-01-01-protect-existing-api-during-frontend-performance-check.md)が残るため性能検査自体は実行していない。  
 依存パッケージは変更しておらず、必須の`npm run audit:high`は既知のHigh 4件・Moderate 11件で終了コード1だった。  
-依存の残課題は[07の未完了記録](2026-10-11-07-remediate-lhci-dependencies.md)と[開発ツールのModerate対応](../2026-11-23-01-remediate-moderate-tooling-dependencies.md)を参照する。
+依存の残課題は[07の未完了記録](2026-10-11-07-remediate-lhci-dependencies.md)と[開発ツールのModerate対応](../2027-10-01-02-remediate-moderate-tooling-dependencies.md)を参照する。
 
 #### 追加で検出した10106の扱い
 

@@ -65,4 +65,4 @@ API・BFFはローカルで起動し、DB・Redis・ZAPはComposeで実行する
 - 準備・ビルドを除く動的検査を最大30分、同時リクエスト数を1とする。
 - 時間上限到達を終了コード`2`として扱う。
 - ブラウザ固有の確認は既存Playwright E2Eを活用する。
-- [既存環境を停止し得る性能検査の事案](../2026-10-25-02-protect-existing-api-during-frontend-performance-check.md)を確認し、危険な終了処理を流用しない。
+- [既存環境を停止し得る性能検査の事案](../2027-10-01-01-protect-existing-api-during-frontend-performance-check.md)を確認し、危険な終了処理を流用しない。
