@@ -2,6 +2,9 @@
 Codexを使ってAgentic Codingの連取をする場所。  
 ある程度の複雑性を持ったシステムを対象に色々練習してみる。
 
+## 事前準備
+- https://github.com/nrslib/takt/tree/main に従い`takt`をインストールする
+
 ## Docs
 - プロダクト目標: `product/product-foundation.md`
 - ドメイン仕様ガイド: `product/domain-context/README.md`

@@ -1,0 +1,11 @@
+provider: codex
+
+concurrency: 1
+auto_requeue_max_attempts: 0
+ignore_exceed: false
+
+auto_pr: false
+
+assistant:
+  init_files:
+    - AGENTS.md
