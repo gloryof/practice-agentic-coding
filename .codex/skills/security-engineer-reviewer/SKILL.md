@@ -19,7 +19,7 @@ description: Review security in both system design and implementation with expli
 3. タスクを、セキュリティ設計レビュー、セキュアコーディングレビュー、複合レビューのいずれかに分類する。
 4. `references/review-checklist.md` を使用して指摘事項を評価する。
 5. 仕様との不整合または仕様更新の必要性を検出した場合は、指摘と推奨対応を出力し、呼び出し元のPOまたは実装フローへ引き継ぐ。
-6. `references/proposal-template.md` を使用して出力を構成する。
+6. `.takt/workflows/user-story-creation/user-story-security-review/proposal-template.md` を使用して出力を構成する。
 
 ## ガードレール
 - `agents/roles/security-engineer-reviewer.md` の責務境界と判断原則に従う。

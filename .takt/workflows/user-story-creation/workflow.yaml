@@ -1,0 +1,205 @@
+name: user-story-creation
+description: ユーザーストーリーを作成し、サーバサイド・セキュリティを並列で最大2巡レビューする。
+max_steps: 5
+initial_step: draft
+policies:
+  specification-update: ../../../agents/rules/specification-update-rules.md
+  domain-exploration: ../../../product/domain-context/README.md
+  ubiquitous-language: ../../../product/ubiquitous/governance.md
+  repository-rules: ../../../AGENTS.md
+  api-architecture: ../../../api/docs/architecture.md
+  api-operational-guidelines: ../../../api/docs/operational-nonfunctional-guidelines.md
+  operational-baseline: ../../../product/operational-nonfunctional-baseline.md
+  todo-tracking: ../../../task/todo/README.md
+knowledge:
+  product-foundation: ../../../product/product-foundation.md
+  existing-story-index: ../../../task/user-stories/index.md
+  ubiquitous-terms: ../../../product/ubiquitous/terms.md
+  server-review-checklist: ./user-story-server-review/review-checklist.md
+  server-review-template: ./user-story-server-review/proposal-template.md
+  security-review-checklist: ./user-story-security-review/review-checklist.md
+  security-review-template: ./user-story-security-review/proposal-template.md
+report_formats:
+  story-draft: ./draft/output-contracts.md
+  story-server-review: ./user-story-server-review/output-contracts.md
+  story-security-review: ./user-story-security-review/output-contracts.md
+  story-decisions: ./reflect/output-contracts.md
+  story-result: ./finalize/output-contracts.md
+steps:
+  - name: draft
+    persona: po
+    knowledge:
+      - product-foundation
+      - existing-story-index
+      - ubiquitous-terms
+    policy:
+      - specification-update
+      - domain-exploration
+      - ubiquitous-language
+    edit: true
+    required_permission_mode: edit
+    instruction: |
+      ## 入力
+      - 依頼として渡された機能要望または課題、対象ユーザー、既知の制約。
+
+      ## 作業内容
+      依頼の対象ユーザー・ニーズ・価値を整理し、関連ストーリーとドメイン仕様を調査する。
+      ストーリー案を選び、草案と関連文書を作成・更新する。
+    output_contracts:
+      report:
+        - name: story-draft.md
+          format: story-draft
+    rules:
+      - condition: ストーリー本文が存在し、出力契約の必須項目と未確定事項の記録を完了した（草案の作成であり完成判定ではない）
+        next: reviewers
+      - condition: 入力不足・判断不能・検証失敗などで、ストーリー本文の作成または出力契約の必須項目の記録を完了できない
+        next: finalize
+  - name: reviewers
+    concurrency: 2
+    parallel:
+      - name: user-story-server-review
+        edit: false
+        required_permission_mode: readonly
+        instruction: |
+          ストーリーと関連仕様の初回評価、または修正箇所の確認を行い、サーバサイドの実現可能性・運用性・可観測性・コストの懸念を評価する。
+          指摘と推奨対応をまとめてPOへ渡す。
+        output_contracts:
+          report:
+            - name: story-server-review.md
+              format: story-server-review
+        rules:
+          - condition: 初回レビュー完了
+          - condition: 修正後レビュー完了または対象外
+          - condition: 実施不能
+        persona: server-architecture-reviewer
+        policy:
+          - repository-rules
+          - api-architecture
+          - api-operational-guidelines
+          - operational-baseline
+          - domain-exploration
+        input_reports:
+          - from_step: draft
+            reports:
+              - story-draft.md
+          - from_step: reflect
+            reports:
+              - story-decisions.md
+            optional_if_unrun: true
+          - from_step: reviewers
+            reports:
+              - story-server-review.md
+            previous_only: true
+        knowledge:
+          - server-review-checklist
+          - server-review-template
+      - name: user-story-security-review
+        edit: false
+        required_permission_mode: readonly
+        instruction: |
+          ストーリーと関連仕様の初回評価、または修正箇所の確認を行い、認証・認可・信頼境界・データ保護の懸念を評価する。
+          指摘と推奨対応をまとめてPOへ渡す。
+        output_contracts:
+          report:
+            - name: story-security-review.md
+              format: story-security-review
+        rules:
+          - condition: 初回レビュー完了
+          - condition: 修正後レビュー完了または対象外
+          - condition: 実施不能
+        persona: security-engineer-reviewer
+        policy:
+          - repository-rules
+          - api-architecture
+          - api-operational-guidelines
+          - operational-baseline
+          - domain-exploration
+        input_reports:
+          - from_step: draft
+            reports:
+              - story-draft.md
+          - from_step: reflect
+            reports:
+              - story-decisions.md
+            optional_if_unrun: true
+          - from_step: reviewers
+            reports:
+              - story-security-review.md
+            previous_only: true
+        knowledge:
+          - security-review-checklist
+          - security-review-template
+    rules:
+      - condition: any("実施不能")
+        next: finalize
+      - condition: all("初回レビュー完了")
+        next: reflect
+      - condition: all("修正後レビュー完了または対象外")
+        next: finalize
+  - name: reflect
+    edit: true
+    required_permission_mode: edit
+    instruction: |
+      各指摘の反映・見送り・保留を判断し、採用した指摘をストーリーと関連文書に反映する。
+      変更の影響から再レビュー対象を決める。
+    output_contracts:
+      report:
+        - name: story-decisions.md
+          format: story-decisions
+    rules:
+      - condition: サーバサイドまたはセキュリティの修正後レビューが必要
+        next: reviewers
+      - condition: 修正後レビュー不要、または判断不能
+        next: finalize
+    persona: po
+    policy:
+      - repository-rules
+      - specification-update
+      - todo-tracking
+      - domain-exploration
+      - ubiquitous-language
+    input_reports:
+      - from_step: draft
+        reports:
+          - story-draft.md
+      - from_step: reviewers
+        reports:
+          - story-server-review.md
+          - story-security-review.md
+    knowledge:
+      - product-foundation
+      - ubiquitous-terms
+  - name: finalize
+    edit: true
+    required_permission_mode: edit
+    instruction: |
+      最終のストーリーと関連文書を読み、指摘の判断結果と残る論点を整理して、完成または草案・確認待ちを確定する。
+      python3 scripts/check-docs.py を実行する。
+    output_contracts:
+      report:
+        - name: story-result.md
+          format: story-result
+    rules:
+      - condition: 完成条件と文書検証をすべて満たす
+        next: COMPLETE
+      - condition: 草案・確認待ちまたは検証失敗
+        next: ABORT
+    persona: po
+    policy:
+      - repository-rules
+      - todo-tracking
+    input_reports:
+      - from_step: draft
+        reports:
+          - story-draft.md
+      - from_step: reflect
+        reports:
+          - story-decisions.md
+        optional_if_unrun: true
+      - from_step: reviewers
+        reports:
+          - story-server-review.md
+          - story-security-review.md
+        optional_if_unrun: true
+        history:
+          previous: 1

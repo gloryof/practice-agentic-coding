@@ -1,5 +1,12 @@
 provider: codex
 
+provider_profiles:
+  codex:
+    default_permission_mode: edit
+    step_permission_overrides:
+      user-story-server-review: readonly
+      user-story-security-review: readonly
+
 concurrency: 1
 auto_requeue_max_attempts: 0
 ignore_exceed: false

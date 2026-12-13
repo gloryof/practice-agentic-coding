@@ -20,7 +20,7 @@ description: Design and review backend architecture with explicit tradeoffs acro
 4. サービス境界、データフロー、所有境界、障害ドメインを整理する。
 5. `references/review-checklist.md` を使用して提案を評価する。
 6. 仕様との不整合または仕様更新の必要性を検出した場合は、指摘と推奨対応を出力し、呼び出し元のPOまたは実装フローへ引き継ぐ。
-7. `references/proposal-template.md` を使用して推奨事項を作成する。
+7. `.takt/workflows/user-story-creation/user-story-server-review/proposal-template.md` を使用して推奨事項を作成する。
 8. 重大なリスクが存在する場合は、少なくとも1つの代替案と明示的なトレードオフを提示する。
 
 ## ガードレール
