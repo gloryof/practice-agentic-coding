@@ -57,6 +57,7 @@
 
 ### 作業条件に応じた追加参照
 - TAKTワークフローを作成・変更する場合は、`agents/rules/workflow-design-policy.md` に従う。
+- `MUST` TAKTワークフローの `policy` または `knowledge` のファイル参照を追加・変更・削除する際は、着手前に `.takt/workflows/README.md` を確認し、YAMLと参照一覧を同じ変更で更新する。
 - `api/` 配下で作業する場合は、`api/AGENTS.md` を追加で適用し、API 開発ルールの入口として `api/docs/backend-guidelines.md` を参照する。
 - `frontend/` 配下で作業する場合は、`frontend/AGENTS.md` を追加で適用し、フロントエンド開発ルールの入口として `frontend/docs/frontend-guidelines.md` を参照する。
 - アーキテクチャ、セキュリティ、DB の設計またはレビューを行う場合は、横断的な運用・非機能前提の正本として `product/operational-nonfunctional-baseline.md` を参照する。  

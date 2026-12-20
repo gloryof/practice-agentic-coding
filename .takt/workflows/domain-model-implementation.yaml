@@ -3,10 +3,10 @@ description: ドメイン仕様とユースケース仕様を策定し、POレ�
 max_steps: 8
 initial_step: domain-analyze
 policies:
-  repository: ../../AGENTS.md
-  domain: ../../product/domain-context/README.md
-  specification: ../../agents/rules/specification-update-rules.md
-  todo: ../../task/todo/README.md
+  repository-rules: ../../AGENTS.md
+  domain-exploration: ../../product/domain-context/README.md
+  specification-update: ../../agents/rules/specification-update-rules.md
+  todo-tracking: ../../task/todo/README.md
   api-rules: ../../api/AGENTS.md
   backend: ../../api/docs/backend-guidelines.md
 report_formats:
@@ -23,9 +23,9 @@ steps:
     edit: false
     required_permission_mode: readonly
     policy:
-      - repository
-      - domain
-      - todo
+      - repository-rules
+      - domain-exploration
+      - todo-tracking
     instruction: |
       依頼に含まれるユーザーストーリーまたは機能変更を入力とする。
       詳細調査前に関連するactive TODOを確認する。
@@ -44,9 +44,9 @@ steps:
     edit: true
     required_permission_mode: edit
     policy:
-      - repository
-      - domain
-      - specification
+      - repository-rules
+      - domain-exploration
+      - specification-update
     instruction: |
       元の依頼と分析結果に基づき、`product` と `task/user-stories` の必要な仕様・関連文書を更新する。
       変更不要な関連仕様は参照として引き継ぐ。
@@ -68,7 +68,7 @@ steps:
     edit: false
     required_permission_mode: readonly
     policy:
-      - repository
+      - repository-rules
     instruction: |
       元の依頼と関連ストーリーの受け入れ条件に照らし、モデルの振る舞い、イベントの発生条件、制約の判定、ユースケースの処理の業務上の正しさと整合性を確認する。
       探索は `product` と `task/user-stories` に限る。
@@ -95,9 +95,9 @@ steps:
     edit: true
     required_permission_mode: edit
     policy:
-      - repository
-      - domain
-      - specification
+      - repository-rules
+      - domain-exploration
+      - specification-update
     instruction: |
       POの指摘を `product` と `task/user-stories` の仕様と関連文書に反映する。
     input_reports:
@@ -121,7 +121,7 @@ steps:
     edit: false
     required_permission_mode: readonly
     policy:
-      - repository
+      - repository-rules
     instruction: |
       修正工程のレポートがある場合は修正後の仕様を使う。
       修正工程を省略した場合は仕様策定時の成果物を使う。
@@ -150,7 +150,7 @@ steps:
     edit: true
     required_permission_mode: edit
     policy:
-      - repository
+      - repository-rules
       - api-rules
       - backend
     instruction: |
@@ -208,8 +208,8 @@ steps:
     edit: true
     required_permission_mode: edit
     policy:
-      - repository
-      - todo
+      - repository-rules
+      - todo-tracking
     instruction: |
       各レポートと作業結果を確認し、対象外の接続作業や未解決事項を既存TODOと照合する。
       該当するTODOがなければテンプレートに従い `Status: Proposed` で起票する。
@@ -252,8 +252,8 @@ steps:
     edit: true
     required_permission_mode: edit
     policy:
-      - repository
-      - todo
+      - repository-rules
+      - todo-tracking
     instruction: |
       実装レポートと検証結果から完成条件の充足を確認する。
       整形・APIチェック・文書チェックは実装工程のコマンドゲートを通過済みとして、最終報告に記載する。
