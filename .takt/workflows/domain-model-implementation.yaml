@@ -1,0 +1,273 @@
+name: domain-model-implementation
+description: ドメイン仕様とユースケース仕様を策定し、POレビューとQAのテストパターン提案を経て対象レイヤを実装する。
+max_steps: 8
+initial_step: domain-analyze
+policies:
+  repository: ../../AGENTS.md
+  domain: ../../product/domain-context/README.md
+  specification: ../../agents/rules/specification-update-rules.md
+  todo: ../../task/todo/README.md
+  api-rules: ../../api/AGENTS.md
+  backend: ../../api/docs/backend-guidelines.md
+report_formats:
+  analyze: ./domain-model-implementation/domain-analyze/output-contracts.md
+  specify: ./domain-model-implementation/specify/output-contracts.md
+  po-review: ./domain-model-implementation/domain-po-review/output-contracts.md
+  revise: ./domain-model-implementation/revise/output-contracts.md
+  test-patterns: ./domain-model-implementation/domain-test-patterns/output-contracts.md
+  implement: ./domain-model-implementation/implement/output-contracts.md
+  finalize: ./domain-model-implementation/finalize/output-contracts.md
+steps:
+  - name: domain-analyze
+    persona: domain-modeler
+    edit: false
+    required_permission_mode: readonly
+    policy:
+      - repository
+      - domain
+      - todo
+    instruction: |
+      依頼に含まれるユーザーストーリーまたは機能変更を入力とする。
+      詳細調査前に関連するactive TODOを確認する。
+      `product` と `task/user-stories` から対象コンテキスト、変更対象のモデル・イベント・制約・ユースケース、関連ストーリーへの影響を調べる。
+    output_contracts:
+      report:
+        - name: analyze.md
+          format: analyze
+    rules:
+      - condition: 影響範囲の調査が完了した
+        next: specify
+      - condition: 入力不足・仕様の未確定・レビュー実施不能・検証失敗などで工程の完了条件を満たせない
+        next: finalize
+  - name: specify
+    persona: domain-modeler
+    edit: true
+    required_permission_mode: edit
+    policy:
+      - repository
+      - domain
+      - specification
+    instruction: |
+      元の依頼と分析結果に基づき、`product` と `task/user-stories` の必要な仕様・関連文書を更新する。
+      変更不要な関連仕様は参照として引き継ぐ。
+    input_reports:
+      - from_step: domain-analyze
+        reports:
+          - analyze.md
+    output_contracts:
+      report:
+        - name: specify.md
+          format: specify
+    rules:
+      - condition: レビューに必要な仕様と関連文書が揃った
+        next: domain-po-review
+      - condition: 入力不足・仕様の未確定・レビュー実施不能・検証失敗などで工程の完了条件を満たせない
+        next: finalize
+  - name: domain-po-review
+    persona: po
+    edit: false
+    required_permission_mode: readonly
+    policy:
+      - repository
+    instruction: |
+      元の依頼と関連ストーリーの受け入れ条件に照らし、モデルの振る舞い、イベントの発生条件、制約の判定、ユースケースの処理の業務上の正しさと整合性を確認する。
+      探索は `product` と `task/user-stories` に限る。
+    input_reports:
+      - from_step: domain-analyze
+        reports:
+          - analyze.md
+      - from_step: specify
+        reports:
+          - specify.md
+    output_contracts:
+      report:
+        - name: po-review.md
+          format: po-review
+    rules:
+      - condition: レビューが完了し修正が必要な指摘がある
+        next: revise
+      - condition: レビューが完了し修正が必要な指摘がない
+        next: domain-test-patterns
+      - condition: 入力不足・仕様の未確定・レビュー実施不能・検証失敗などで工程の完了条件を満たせない
+        next: finalize
+  - name: revise
+    persona: domain-modeler
+    edit: true
+    required_permission_mode: edit
+    policy:
+      - repository
+      - domain
+      - specification
+    instruction: |
+      POの指摘を `product` と `task/user-stories` の仕様と関連文書に反映する。
+    input_reports:
+      - from_step: specify
+        reports:
+          - specify.md
+      - from_step: domain-po-review
+        reports:
+          - po-review.md
+    output_contracts:
+      report:
+        - name: revise.md
+          format: revise
+    rules:
+      - condition: 必要な指摘を反映し実装を妨げる仕様の未確定事項がない
+        next: domain-test-patterns
+      - condition: 入力不足・仕様の未確定・レビュー実施不能・検証失敗などで工程の完了条件を満たせない
+        next: finalize
+  - name: domain-test-patterns
+    persona: qa-test-reviewer
+    edit: false
+    required_permission_mode: readonly
+    policy:
+      - repository
+    instruction: |
+      修正工程のレポートがある場合は修正後の仕様を使う。
+      修正工程を省略した場合は仕様策定時の成果物を使う。
+      入力レポートが明示する文書だけを読み、リンクの追加探索や既存実装の調査は行わない。
+      共通規則が要求する参照は適用する。
+      正常系、業務エラー、境界条件、見落としやすい組み合わせを検討する。
+    input_reports:
+      - from_step: specify
+        reports:
+          - specify.md
+      - from_step: revise
+        reports:
+          - revise.md
+        optional_if_unrun: true
+    output_contracts:
+      report:
+        - name: test-patterns.md
+          format: test-patterns
+    rules:
+      - condition: 仕様から必要なテストパターンを提案できた
+        next: implement
+      - condition: 入力不足・仕様の未確定・レビュー実施不能・検証失敗などで工程の完了条件を満たせない
+        next: finalize
+  - name: implement
+    persona: domain-modeler
+    edit: true
+    required_permission_mode: edit
+    policy:
+      - repository
+      - api-rules
+      - backend
+    instruction: |
+      修正工程を実行した場合は修正後の仕様を採用する。
+      `api` の既存実装を確認し、確定仕様をドメイン層・ユースケース層とそのインターフェースおよびテストへ反映する。
+      Web・Infra・DB・アプリケーション接続に必要な変更は後続作業として記録する。
+      テストはQA提案、既存テスト、APIのテスト方針を踏まえて設計し、変更した振る舞い、イベントの生成・受け渡し、制約判定を検証する。
+      UnitTest変更時のQAレビューなど必須のレビューを完了する。
+      仕様文書の整合と参照リンクを確認する。
+    input_reports:
+      - from_step: specify
+        reports:
+          - specify.md
+      - from_step: domain-po-review
+        reports:
+          - po-review.md
+      - from_step: revise
+        reports:
+          - revise.md
+        optional_if_unrun: true
+      - from_step: domain-test-patterns
+        reports:
+          - test-patterns.md
+    output_contracts:
+      report:
+        - name: implement.md
+          format: implement
+    quality_gates:
+      - type: command
+        name: kotlin-format
+        run_at: before_report
+        guidance: 整形コマンドのログを確認し、今回の変更範囲の問題を修正する。
+        timeout_ms: 1800000
+        cwd: api
+        command: ./gradlew ktlintFormat --console=plain
+      - type: command
+        name: api-check
+        run_at: before_report
+        guidance: work/logs/api/check.log を確認し、今回の変更範囲の問題を修正する。
+        timeout_ms: 1800000
+        command: ./api/scripts/run-api-check.sh
+      - type: command
+        name: docs-check
+        run_at: before_report
+        guidance: 文書チェックが示した今回の変更範囲の問題を修正する。
+        timeout_ms: 60000
+        command: python3 scripts/check-docs.py
+    rules:
+      - condition: 実装と必須レビューが完了した
+        next: finalize-verified
+      - condition: 入力不足・仕様の未確定・レビュー実施不能などで工程の完了条件を満たせない
+        next: finalize
+  - name: finalize
+    persona: domain-modeler
+    edit: true
+    required_permission_mode: edit
+    policy:
+      - repository
+      - todo
+    instruction: |
+      各レポートと作業結果を確認し、対象外の接続作業や未解決事項を既存TODOと照合する。
+      該当するTODOがなければテンプレートに従い `Status: Proposed` で起票する。
+      仕様上の問題は該当仕様、作業への影響、人間の判断が必要な内容を記録し、その判断に依存する作業を停止する。
+      変更した文書を `python3 scripts/check-docs.py` で検証し、今回変更したファイルだけをステージして `git status --short` で確認する。
+    input_reports: &finalize-reports
+      - from_step: domain-analyze
+        reports:
+          - analyze.md
+        optional_if_unrun: true
+      - from_step: specify
+        reports:
+          - specify.md
+        optional_if_unrun: true
+      - from_step: domain-po-review
+        reports:
+          - po-review.md
+        optional_if_unrun: true
+      - from_step: revise
+        reports:
+          - revise.md
+        optional_if_unrun: true
+      - from_step: domain-test-patterns
+        reports:
+          - test-patterns.md
+        optional_if_unrun: true
+      - from_step: implement
+        reports:
+          - implement.md
+        optional_if_unrun: true
+    output_contracts:
+      report:
+        - name: finalize.md
+          format: finalize
+    rules:
+      - condition: when(true)
+        next: ABORT
+  - name: finalize-verified
+    persona: domain-modeler
+    edit: true
+    required_permission_mode: edit
+    policy:
+      - repository
+      - todo
+    instruction: |
+      実装レポートと検証結果から完成条件の充足を確認する。
+      整形・APIチェック・文書チェックは実装工程のコマンドゲートを通過済みとして、最終報告に記載する。
+      対象外の接続作業や未解決事項を既存TODOと照合し、該当するTODOがなければテンプレートに従い起票する。
+      変更した文書を `python3 scripts/check-docs.py` で検証し、今回変更したファイルだけをステージして `git status --short` で確認する。
+    input_reports: *finalize-reports
+    output_contracts:
+      report:
+        - name: finalize.md
+          format: finalize
+    rules:
+      - condition: 対象レイヤの完成条件をすべて満たした
+        next: COMPLETE
+      - condition: 完成条件を満たせず未完了・確認待ちとなった
+        next: ABORT
+      - condition: when(true)
+        next: ABORT

@@ -56,6 +56,7 @@
 - 実装依頼では、詳細調査や実装の前に`task/todo/README.md`に従って関連するactive TODOを確認し、仕様への影響と必要なレビュー・検証を判断する。
 
 ### 作業条件に応じた追加参照
+- TAKTワークフローを作成・変更する場合は、`agents/rules/workflow-design-policy.md` に従う。
 - `api/` 配下で作業する場合は、`api/AGENTS.md` を追加で適用し、API 開発ルールの入口として `api/docs/backend-guidelines.md` を参照する。
 - `frontend/` 配下で作業する場合は、`frontend/AGENTS.md` を追加で適用し、フロントエンド開発ルールの入口として `frontend/docs/frontend-guidelines.md` を参照する。
 - アーキテクチャ、セキュリティ、DB の設計またはレビューを行う場合は、横断的な運用・非機能前提の正本として `product/operational-nonfunctional-baseline.md` を参照する。  

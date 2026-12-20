@@ -2,10 +2,16 @@ provider_profiles:
   codex:
     default_permission_mode: edit
     step_permission_overrides:
+      domain-analyze: readonly
+      domain-po-review: readonly
+      domain-test-patterns: readonly
       user-story-server-review: readonly
       user-story-security-review: readonly
 
 concurrency: 1
+workflow_command_gates:
+  custom_scripts: true
+
 auto_requeue_max_attempts: 0
 ignore_exceed: false
 

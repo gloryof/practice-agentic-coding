@@ -3,28 +3,28 @@ description: ユーザーストーリーを作成し、サーバサイド・セ�
 max_steps: 5
 initial_step: draft
 policies:
-  specification-update: ../../../agents/rules/specification-update-rules.md
-  domain-exploration: ../../../product/domain-context/README.md
-  ubiquitous-language: ../../../product/ubiquitous/governance.md
-  repository-rules: ../../../AGENTS.md
-  api-architecture: ../../../api/docs/architecture.md
-  api-operational-guidelines: ../../../api/docs/operational-nonfunctional-guidelines.md
-  operational-baseline: ../../../product/operational-nonfunctional-baseline.md
-  todo-tracking: ../../../task/todo/README.md
+  specification-update: ../../agents/rules/specification-update-rules.md
+  domain-exploration: ../../product/domain-context/README.md
+  ubiquitous-language: ../../product/ubiquitous/governance.md
+  repository-rules: ../../AGENTS.md
+  api-architecture: ../../api/docs/architecture.md
+  api-operational-guidelines: ../../api/docs/operational-nonfunctional-guidelines.md
+  operational-baseline: ../../product/operational-nonfunctional-baseline.md
+  todo-tracking: ../../task/todo/README.md
 knowledge:
-  product-foundation: ../../../product/product-foundation.md
-  existing-story-index: ../../../task/user-stories/index.md
-  ubiquitous-terms: ../../../product/ubiquitous/terms.md
-  server-review-checklist: ./user-story-server-review/review-checklist.md
-  server-review-template: ./user-story-server-review/proposal-template.md
-  security-review-checklist: ./user-story-security-review/review-checklist.md
-  security-review-template: ./user-story-security-review/proposal-template.md
+  product-foundation: ../../product/product-foundation.md
+  existing-story-index: ../../task/user-stories/index.md
+  ubiquitous-terms: ../../product/ubiquitous/terms.md
+  server-review-checklist: ./user-story-creation/user-story-server-review/review-checklist.md
+  server-review-template: ./user-story-creation/user-story-server-review/proposal-template.md
+  security-review-checklist: ./user-story-creation/user-story-security-review/review-checklist.md
+  security-review-template: ./user-story-creation/user-story-security-review/proposal-template.md
 report_formats:
-  story-draft: ./draft/output-contracts.md
-  story-server-review: ./user-story-server-review/output-contracts.md
-  story-security-review: ./user-story-security-review/output-contracts.md
-  story-decisions: ./reflect/output-contracts.md
-  story-result: ./finalize/output-contracts.md
+  story-draft: ./user-story-creation/draft/output-contracts.md
+  story-server-review: ./user-story-creation/user-story-server-review/output-contracts.md
+  story-security-review: ./user-story-creation/user-story-security-review/output-contracts.md
+  story-decisions: ./user-story-creation/reflect/output-contracts.md
+  story-result: ./user-story-creation/finalize/output-contracts.md
 steps:
   - name: draft
     persona: po
