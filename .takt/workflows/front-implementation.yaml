@@ -1,0 +1,724 @@
+name: front-implementation
+description: 確定仕様に沿って図書館利用者向け画面とNext.js BFFを設計・実装・検証する。
+max_steps: 15
+initial_step: front-impl-analyze
+policies:
+  repository-rules: ../../AGENTS.md
+  todo-tracking: ../../task/todo/README.md
+  frontend-rules: ../../frontend/AGENTS.md
+  frontend-guidelines: ../../frontend/docs/frontend-guidelines.md
+  frontend-quality: ../../frontend/docs/quality-and-nonfunctional-requirements.md
+  frontend-bff-architecture: ../../frontend/docs/bff/architecture.md
+  frontend-design-system: ../../frontend/docs/design-system.md
+  frontend-state-management: ../../frontend/docs/state-and-event-management.md
+  specification-update: ../../agents/rules/specification-update-rules.md
+  domain-exploration: ../../product/domain-context/README.md
+  operational-baseline: ../../product/operational-nonfunctional-baseline.md
+  front-implementation-scope: ../../.takt/workflows/front-implementation/scope.md
+knowledge:
+  product-foundation: ../../product/product-foundation.md
+  adaptor-server-review-checklist: ../../.takt/workflows/adaptor-implementation/adaptor-server-review/review-checklist.md
+  adaptor-security-review-checklist: ../../.takt/workflows/adaptor-implementation/adaptor-security-review/review-checklist.md
+  design-policy-qa-checklist: ../../.takt/workflows/server-design-policy-change/qa-review/review-checklist.md
+report_formats:
+  front-impl-analyze: ./front-implementation/analyze/output-contracts.md
+  front-impl-ui-design: ./front-implementation/ui-design/output-contracts.md
+  front-impl-design: ./front-implementation/design/output-contracts.md
+  front-impl-design-bff-review: ./front-implementation/design-bff-review/output-contracts.md
+  front-impl-design-security-review: ./front-implementation/design-security-review/output-contracts.md
+  front-impl-revise-design: ./front-implementation/revise-design/output-contracts.md
+  front-impl-implement: ./front-implementation/implement/output-contracts.md
+  front-impl-post-ui-review: ./front-implementation/post-ui-review/output-contracts.md
+  front-impl-post-qa-review: ./front-implementation/post-qa-review/output-contracts.md
+  front-impl-repair: ./front-implementation/repair/output-contracts.md
+  front-impl-finalize: ./front-implementation/finalize/output-contracts.md
+steps:
+  - name: front-impl-analyze
+    persona: frontend-engineer
+    edit: false
+    required_permission_mode: readonly
+    policy:
+      - repository-rules
+      - front-implementation-scope
+      - todo-tracking
+      - frontend-rules
+      - frontend-guidelines
+      - frontend-quality
+      - specification-update
+      - domain-exploration
+    instruction: |
+      元の依頼を入力とし、詳細調査前に関連するactive TODOを確認する。
+      利用者の振る舞いを変更する場合は確定済みの仕様・受け入れ条件を特定する。
+      対象の画面・状態、BFF／Client境界、API契約、認証・秘密情報、ブラウザ互換性とテストへの影響を整理する。
+      UI設計、設計レビュー、実装後レビュー、検証の要否を判定する。
+    output_contracts:
+      report:
+        - name: front-impl-analyze.md
+          format: front-impl-analyze
+    rules:
+      - condition: 分析が完了し画面、導線、主要操作、UI状態、情報順序の新設または実質的な変更がある
+        next: front-impl-ui-design
+      - condition: 分析が完了し専門のUI設計は不要
+        next: front-impl-design
+      - condition: 未確定の仕様・API契約、規則違反または対象外の変更が実装を妨げる
+        next: front-impl-blocked
+  - name: front-impl-ui-design
+    persona: product-designer
+    edit: false
+    required_permission_mode: readonly
+    policy:
+      - repository-rules
+      - front-implementation-scope
+      - frontend-rules
+      - frontend-guidelines
+      - frontend-quality
+      - frontend-design-system
+      - frontend-state-management
+    knowledge:
+      - product-foundation
+    instruction: |
+      分析で特定した仕様・受け入れ条件から、画面、導線、主要操作、状態とレスポンシブ時の情報順序を設計する。
+      共通UIと機能固有UIの役割、キーボード操作、フォーカス、読み上げ、エラーからの回復を確認する。
+    input_reports:
+      - from_step: front-impl-analyze
+        reports:
+          - front-impl-analyze.md
+    output_contracts:
+      report:
+        - name: front-impl-ui-design.md
+          format: front-impl-ui-design
+    rules:
+      - condition: 確定仕様に沿って画面と操作を設計できた
+        next: front-impl-design
+      - condition: 仕様または画面設計を確定できない
+        next: front-impl-blocked
+  - name: front-impl-design
+    persona: frontend-engineer
+    edit: false
+    required_permission_mode: readonly
+    policy:
+      - repository-rules
+      - front-implementation-scope
+      - frontend-rules
+      - frontend-guidelines
+      - frontend-quality
+      - frontend-design-system
+      - frontend-state-management
+    instruction: |
+      分析結果と、実施した場合はUI設計を統合して技術的な実装方針を設計する。
+      BFF／Clientの責務、状態とイベントの所有、API契約、エラー、認証とアクセシビリティを変更範囲に応じて設計する。
+      変更不要な設計は参照で引き継ぎ、設計で判明した専門レビュー条件を再判定する。
+    input_reports:
+      - from_step: front-impl-analyze
+        reports:
+          - front-impl-analyze.md
+      - from_step: front-impl-ui-design
+        reports:
+          - front-impl-ui-design.md
+        optional_if_unrun: true
+    output_contracts:
+      report:
+        - name: front-impl-design.md
+          format: front-impl-design
+    rules:
+      - condition: 方針を確定でき設計の専門レビューが必要
+        next: front-impl-design-reviews
+      - condition: 方針を確定でき設計の専門レビューは不要
+        next: front-impl-implement
+      - condition: 仕様、契約、方針を確定できない、または対象外の変更が必要
+        next: front-impl-blocked
+  - name: front-impl-design-reviews
+    concurrency: 2
+    parallel:
+      - name: front-impl-design-bff-review
+        persona: server-architecture-reviewer
+        edit: false
+        required_permission_mode: readonly
+        policy:
+          - repository-rules
+          - front-implementation-scope
+          - frontend-rules
+          - frontend-guidelines
+          - frontend-quality
+          - frontend-bff-architecture
+          - operational-baseline
+        knowledge:
+          - adaptor-server-review-checklist
+        instruction: |
+          分析と実装方針を確認する。BFFのサービス境界、依存方向、運用性、可観測性、コストへの影響がある場合にレビューを行う。該当する影響がなければ対象外とする。
+          BFFの責務、依存、API契約、障害境界、運用性、可観測性、コストを評価する。
+        input_reports:
+          - from_step: front-impl-analyze
+            reports:
+              - front-impl-analyze.md
+          - from_step: front-impl-design
+            reports:
+              - front-impl-design.md
+        output_contracts:
+          report:
+            - name: front-impl-design-bff-review.md
+              format: front-impl-design-bff-review
+        rules:
+          - condition: 実施不能または対象外の判断・変更が必要
+          - condition: 修正必須の指摘がある
+          - condition: 修正必須の指摘がない、または対象外
+      - name: front-impl-design-security-review
+        persona: security-engineer-reviewer
+        edit: false
+        required_permission_mode: readonly
+        policy:
+          - repository-rules
+          - front-implementation-scope
+          - frontend-rules
+          - frontend-guidelines
+          - frontend-quality
+          - frontend-bff-architecture
+          - operational-baseline
+        knowledge:
+          - adaptor-security-review-checklist
+        instruction: |
+          分析と実装方針を確認する。認証・認可、Cookie、秘密情報、信頼境界への影響がある場合にレビューを行う。該当する影響がなければ対象外とする。
+          認証・認可、Cookie、秘密情報と信頼境界の保護を評価する。
+        input_reports:
+          - from_step: front-impl-analyze
+            reports:
+              - front-impl-analyze.md
+          - from_step: front-impl-design
+            reports:
+              - front-impl-design.md
+        output_contracts:
+          report:
+            - name: front-impl-design-security-review.md
+              format: front-impl-design-security-review
+        rules:
+          - condition: 実施不能または対象外の判断・変更が必要
+          - condition: 修正必須の指摘がある
+          - condition: 修正必須の指摘がない、または対象外
+    rules:
+      - condition: any("実施不能または対象外の判断・変更が必要")
+        next: front-impl-blocked
+      - condition: any("修正必須の指摘がある")
+        next: front-impl-revise-design
+      - condition: all("修正必須の指摘がない、または対象外")
+        next: front-impl-implement
+      - condition: when(true)
+        next: front-impl-blocked
+  - name: front-impl-revise-design
+    persona: frontend-engineer
+    edit: false
+    required_permission_mode: readonly
+    policy:
+      - repository-rules
+      - front-implementation-scope
+      - frontend-rules
+      - frontend-guidelines
+      - frontend-quality
+    instruction: |
+      専門レビューで修正が必要な指摘を実装方針へ反映する。
+      UI設計や確定仕様との整合を確認し、方針を確定できない場合は確認待ちとする。
+    input_reports:
+      - from_step: front-impl-design
+        reports:
+          - front-impl-design.md
+      - from_step: front-impl-design-reviews
+        reports:
+          - front-impl-design-bff-review.md
+          - front-impl-design-security-review.md
+    output_contracts:
+      report:
+        - name: front-impl-revise-design.md
+          format: front-impl-revise-design
+    rules:
+      - condition: 必須指摘を解消し実装方針を確定した
+        next: front-impl-implement
+      - condition: 指摘を解消できない、または仕様や方針を確定できない
+        next: front-impl-blocked
+  - name: front-impl-implement
+    persona: frontend-engineer
+    edit: true
+    required_permission_mode: edit
+    policy:
+      - repository-rules
+      - front-implementation-scope
+      - frontend-rules
+      - frontend-guidelines
+      - frontend-quality
+      - specification-update
+      - domain-exploration
+    instruction: |
+      設計修正を実施した場合は修正後の方針を採用する。
+      Next.jsコード変更前に同梱ドキュメントの関連ガイドを確認する。
+      確定方針に従い、対象の画面、BFF、設定とテスト、必要なStorybookと技術文書を更新する。
+      業務上の振る舞いを変える場合は確定済みの変更を仕様の正本にも反映する。新しい判断が必要な内容は確認待ちとする。
+      実装中に影響範囲が広がった場合は、専門レビューと検証の適用条件を再判定する。
+      依存関係の準備が必要な場合は npm ci を使用する。
+      BFF、認証、API契約、利用者機能を変更する場合は実APIブラウザE2Eを実行する。
+      複数ブラウザ、性能、手動確認、API型と依存関係の追加検証を品質規則と npm scripts の適用条件に従って実行する。
+    input_reports:
+      - from_step: front-impl-analyze
+        reports:
+          - front-impl-analyze.md
+      - from_step: front-impl-ui-design
+        reports:
+          - front-impl-ui-design.md
+        optional_if_unrun: true
+      - from_step: front-impl-design
+        reports:
+          - front-impl-design.md
+      - from_step: front-impl-design-reviews
+        reports:
+          - front-impl-design-bff-review.md
+          - front-impl-design-security-review.md
+        optional_if_unrun: true
+      - from_step: front-impl-revise-design
+        reports:
+          - front-impl-revise-design.md
+        optional_if_unrun: true
+    output_contracts:
+      report:
+        - name: front-impl-implement.md
+          format: front-impl-implement
+    rules:
+      - condition: 確定方針を実装し該当する追加検証を通過した
+        next: front-impl-check
+      - condition: 実装を妨げる未確定事項、対象外の変更、または必須検証の失敗がある
+        next: front-impl-blocked
+  - name: front-impl-check
+    kind: system
+    system_inputs:
+      - type: command
+        as: result
+        command: npm --prefix frontend run check
+        timeout_ms: 1800000
+    rules:
+      - condition: when(context.front-impl-check.result.exit_code == 0)
+        next: front-impl-docs-check
+      - condition: when(true)
+        next: front-impl-blocked
+  - name: front-impl-docs-check
+    kind: system
+    system_inputs:
+      - type: command
+        as: result
+        command: python3 scripts/check-docs.py
+        timeout_ms: 60000
+    rules:
+      - condition: when(context.front-impl-docs-check.result.exit_code == 0)
+        next: front-impl-post-reviews
+      - condition: when(true)
+        next: front-impl-blocked
+  - name: front-impl-post-reviews
+    concurrency: 4
+    parallel:
+      - name: front-impl-post-ui-review
+        persona: product-designer
+        edit: false
+        required_permission_mode: readonly
+        policy:
+          - repository-rules
+          - front-implementation-scope
+          - frontend-rules
+          - frontend-guidelines
+          - frontend-quality
+          - frontend-design-system
+          - frontend-state-management
+        instruction: |
+          確定した方針、変更差分、検証結果を照合する。画面、導線、主要操作、UI状態、レスポンシブ時の情報順序の新設や実質的な変更がある場合にレビューを行う。該当する変更がなければ対象外とする。
+          確定仕様とUI設計に照らし、利用者の導線、状態、情報順序、操作とアクセシビリティを評価する。
+          修正を実施した場合は修正箇所と前回指摘への対応を確認し、修正必須の指摘が残る場合は確認待ちとする。
+        input_reports:
+          - from_step: front-impl-analyze
+            reports:
+              - front-impl-analyze.md
+          - from_step: front-impl-design
+            reports:
+              - front-impl-design.md
+          - from_step: front-impl-ui-design
+            reports:
+              - front-impl-ui-design.md
+            optional_if_unrun: true
+          - from_step: front-impl-revise-design
+            reports:
+              - front-impl-revise-design.md
+            optional_if_unrun: true
+          - from_step: front-impl-implement
+            reports:
+              - front-impl-implement.md
+          - from_step: front-impl-repair
+            reports:
+              - front-impl-repair.md
+            optional_if_unrun: true
+          - from_step: front-impl-post-reviews
+            reports:
+              - front-impl-post-ui-review.md
+            previous_only: true
+        output_contracts:
+          report:
+            - name: front-impl-post-ui-review.md
+              format: front-impl-post-ui-review
+        rules:
+          - condition: 実施不能または対象外の判断・変更が必要
+          - condition: 修正後も修正必須の指摘が残る
+          - condition: 修正必須の指摘がある
+          - condition: 修正必須の指摘がない、または対象外
+      - name: front-impl-post-bff-review
+        persona: server-architecture-reviewer
+        edit: false
+        required_permission_mode: readonly
+        policy:
+          - repository-rules
+          - front-implementation-scope
+          - frontend-rules
+          - frontend-guidelines
+          - frontend-quality
+          - frontend-bff-architecture
+          - operational-baseline
+        knowledge:
+          - adaptor-server-review-checklist
+        instruction: |
+          確定した方針、変更差分、検証結果を照合する。設計でレビュー済みの境界を超える変更、または実装で新たに判明したBFFのサービス境界、依存方向、運用性、可観測性、コストへの影響がある場合にレビューを行う。該当する変更がなければ対象外とする。
+          BFFの責務、依存、API契約、障害境界、運用性、可観測性、コストを評価する。
+          修正を実施した場合は修正箇所と前回指摘への対応を確認し、修正必須の指摘が残る場合は確認待ちとする。
+        input_reports:
+          - from_step: front-impl-analyze
+            reports:
+              - front-impl-analyze.md
+          - from_step: front-impl-design
+            reports:
+              - front-impl-design.md
+          - from_step: front-impl-ui-design
+            reports:
+              - front-impl-ui-design.md
+            optional_if_unrun: true
+          - from_step: front-impl-revise-design
+            reports:
+              - front-impl-revise-design.md
+            optional_if_unrun: true
+          - from_step: front-impl-implement
+            reports:
+              - front-impl-implement.md
+          - from_step: front-impl-repair
+            reports:
+              - front-impl-repair.md
+            optional_if_unrun: true
+          - from_step: front-impl-post-reviews
+            reports:
+              - front-impl-post-bff-review.md
+            previous_only: true
+          - from_step: front-impl-design-reviews
+            reports:
+              - front-impl-design-bff-review.md
+            optional_if_unrun: true
+        output_contracts:
+          report:
+            - name: front-impl-post-bff-review.md
+              format: front-impl-design-bff-review
+        rules:
+          - condition: 実施不能または対象外の判断・変更が必要
+          - condition: 修正後も修正必須の指摘が残る
+          - condition: 修正必須の指摘がある
+          - condition: 修正必須の指摘がない、または対象外
+      - name: front-impl-post-security-review
+        persona: security-engineer-reviewer
+        edit: false
+        required_permission_mode: readonly
+        policy:
+          - repository-rules
+          - front-implementation-scope
+          - frontend-rules
+          - frontend-guidelines
+          - frontend-quality
+          - frontend-bff-architecture
+          - operational-baseline
+        knowledge:
+          - adaptor-security-review-checklist
+        instruction: |
+          確定した方針、変更差分、検証結果を照合する。設計でレビュー済みの境界を超える変更、または実装で新たに判明した認証・認可、Cookie、秘密情報、信頼境界への影響がある場合にレビューを行う。該当する変更がなければ対象外とする。
+          認証・認可、Cookie、秘密情報と信頼境界の保護を評価する。
+          修正を実施した場合は修正箇所と前回指摘への対応を確認し、修正必須の指摘が残る場合は確認待ちとする。
+        input_reports:
+          - from_step: front-impl-analyze
+            reports:
+              - front-impl-analyze.md
+          - from_step: front-impl-design
+            reports:
+              - front-impl-design.md
+          - from_step: front-impl-ui-design
+            reports:
+              - front-impl-ui-design.md
+            optional_if_unrun: true
+          - from_step: front-impl-revise-design
+            reports:
+              - front-impl-revise-design.md
+            optional_if_unrun: true
+          - from_step: front-impl-implement
+            reports:
+              - front-impl-implement.md
+          - from_step: front-impl-repair
+            reports:
+              - front-impl-repair.md
+            optional_if_unrun: true
+          - from_step: front-impl-post-reviews
+            reports:
+              - front-impl-post-security-review.md
+            previous_only: true
+          - from_step: front-impl-design-reviews
+            reports:
+              - front-impl-design-security-review.md
+            optional_if_unrun: true
+        output_contracts:
+          report:
+            - name: front-impl-post-security-review.md
+              format: front-impl-design-security-review
+        rules:
+          - condition: 実施不能または対象外の判断・変更が必要
+          - condition: 修正後も修正必須の指摘が残る
+          - condition: 修正必須の指摘がある
+          - condition: 修正必須の指摘がない、または対象外
+      - name: front-impl-post-qa-review
+        persona: qa-test-reviewer
+        edit: false
+        required_permission_mode: readonly
+        policy:
+          - repository-rules
+          - front-implementation-scope
+          - frontend-rules
+          - frontend-guidelines
+          - frontend-quality
+        knowledge:
+          - design-policy-qa-checklist
+        instruction: |
+          確定した方針、変更差分、検証結果を照合する。テストコード、fixture、ブラウザE2E、CIの安定性への変更がある場合にレビューを行う。該当する変更がなければ対象外とする。
+          テストの契約、境界条件、独立性、再現性、fixture、E2EとCIの安定性を評価する。
+          修正を実施した場合は修正箇所と前回指摘への対応を確認し、修正必須の指摘が残る場合は確認待ちとする。
+        input_reports:
+          - from_step: front-impl-analyze
+            reports:
+              - front-impl-analyze.md
+          - from_step: front-impl-design
+            reports:
+              - front-impl-design.md
+          - from_step: front-impl-ui-design
+            reports:
+              - front-impl-ui-design.md
+            optional_if_unrun: true
+          - from_step: front-impl-revise-design
+            reports:
+              - front-impl-revise-design.md
+            optional_if_unrun: true
+          - from_step: front-impl-implement
+            reports:
+              - front-impl-implement.md
+          - from_step: front-impl-repair
+            reports:
+              - front-impl-repair.md
+            optional_if_unrun: true
+          - from_step: front-impl-post-reviews
+            reports:
+              - front-impl-post-qa-review.md
+            previous_only: true
+        output_contracts:
+          report:
+            - name: front-impl-post-qa-review.md
+              format: front-impl-post-qa-review
+        rules:
+          - condition: 実施不能または対象外の判断・変更が必要
+          - condition: 修正後も修正必須の指摘が残る
+          - condition: 修正必須の指摘がある
+          - condition: 修正必須の指摘がない、または対象外
+    rules:
+      - condition: any("実施不能または対象外の判断・変更が必要")
+        next: front-impl-blocked
+      - condition: any("修正後も修正必須の指摘が残る")
+        next: front-impl-blocked
+      - condition: any("修正必須の指摘がある")
+        next: front-impl-repair
+      - condition: all("修正必須の指摘がない、または対象外")
+        next: front-impl-finalize
+      - condition: when(true)
+        next: front-impl-blocked
+  - name: front-impl-repair
+    persona: frontend-engineer
+    edit: true
+    required_permission_mode: edit
+    policy:
+      - repository-rules
+      - front-implementation-scope
+      - frontend-rules
+      - frontend-guidelines
+      - frontend-quality
+    instruction: |
+      前回の修正レポートがあれば編集を止め、指摘が残る理由を記録する。
+      初回の修正では、必須指摘を確定仕様と方針の範囲で実装・文書へ反映する。
+      影響する追加検証を再実行し、新たなレビュー対象が発生した場合は記録する。
+    input_reports:
+      - from_step: front-impl-implement
+        reports:
+          - front-impl-implement.md
+      - from_step: front-impl-post-reviews
+        reports:
+          - front-impl-post-ui-review.md
+          - front-impl-post-bff-review.md
+          - front-impl-post-security-review.md
+          - front-impl-post-qa-review.md
+      - from_step: front-impl-repair
+        reports:
+          - front-impl-repair.md
+        previous_only: true
+    output_contracts:
+      report:
+        - name: front-impl-repair.md
+          format: front-impl-repair
+    rules:
+      - condition: 初回の修正で指摘へ対応し追加検証を通過した
+        next: front-impl-recheck
+      - condition: 前回修正後も解消できない事項がある、または追加検証を通過できない
+        next: front-impl-blocked
+  - name: front-impl-recheck
+    kind: system
+    system_inputs:
+      - type: command
+        as: result
+        command: npm --prefix frontend run check
+        timeout_ms: 1800000
+    rules:
+      - condition: when(context.front-impl-recheck.result.exit_code == 0)
+        next: front-impl-recheck-docs
+      - condition: when(true)
+        next: front-impl-blocked
+  - name: front-impl-recheck-docs
+    kind: system
+    system_inputs:
+      - type: command
+        as: result
+        command: python3 scripts/check-docs.py
+        timeout_ms: 60000
+    rules:
+      - condition: when(context.front-impl-recheck-docs.result.exit_code == 0)
+        next: front-impl-post-reviews
+      - condition: when(true)
+        next: front-impl-blocked
+  - name: front-impl-finalize
+    persona: frontend-engineer
+    edit: true
+    required_permission_mode: edit
+    policy:
+      - repository-rules
+      - front-implementation-scope
+      - todo-tracking
+      - frontend-rules
+      - frontend-guidelines
+      - frontend-quality
+    instruction: |
+      確定仕様への準拠、必要なレビューと検証の通過、指摘への対応を確認する。
+      未解決事項を既存TODOと照合し、該当するTODOがなければテンプレートに従い Status: Proposed で起票する。
+      文書の変更があれば参照リンクと文書チェックを確認する。
+      自分が変更した内容だけをステージし、既存の差分とステージ状態を保持する。
+      git status --short で確認する。
+    input_reports:
+      - from_step: front-impl-analyze
+        reports:
+          - front-impl-analyze.md
+        optional_if_unrun: true
+      - from_step: front-impl-ui-design
+        reports:
+          - front-impl-ui-design.md
+        optional_if_unrun: true
+      - from_step: front-impl-design
+        reports:
+          - front-impl-design.md
+        optional_if_unrun: true
+      - from_step: front-impl-design-reviews
+        reports:
+          - front-impl-design-bff-review.md
+          - front-impl-design-security-review.md
+        optional_if_unrun: true
+      - from_step: front-impl-revise-design
+        reports:
+          - front-impl-revise-design.md
+        optional_if_unrun: true
+      - from_step: front-impl-implement
+        reports:
+          - front-impl-implement.md
+        optional_if_unrun: true
+      - from_step: front-impl-post-reviews
+        reports:
+          - front-impl-post-ui-review.md
+          - front-impl-post-bff-review.md
+          - front-impl-post-security-review.md
+          - front-impl-post-qa-review.md
+        optional_if_unrun: true
+      - from_step: front-impl-repair
+        reports:
+          - front-impl-repair.md
+        optional_if_unrun: true
+    output_contracts:
+      report:
+        - name: front-impl-finalize.md
+          format: front-impl-finalize
+    rules:
+      - condition: 完成条件をすべて満たした
+        next: COMPLETE
+      - condition: 完成条件を満たせない
+        next: ABORT
+  - name: front-impl-blocked
+    persona: frontend-engineer
+    edit: true
+    required_permission_mode: edit
+    policy:
+      - repository-rules
+      - front-implementation-scope
+      - todo-tracking
+      - frontend-rules
+      - frontend-guidelines
+      - frontend-quality
+    instruction: |
+      依存作業を止め、未完了の理由と引き継ぎ先を整理する。検証から遷移した場合は工程名と検証ログを確認する。
+      未解決事項を既存TODOと照合し、該当するTODOがなければテンプレートに従い Status: Proposed で起票する。
+      文書の変更があれば参照リンクと文書チェックを確認する。
+      自分が変更した内容だけをステージし、既存の差分とステージ状態を保持する。
+      git status --short で確認する。
+    input_reports:
+      - from_step: front-impl-analyze
+        reports:
+          - front-impl-analyze.md
+        optional_if_unrun: true
+      - from_step: front-impl-ui-design
+        reports:
+          - front-impl-ui-design.md
+        optional_if_unrun: true
+      - from_step: front-impl-design
+        reports:
+          - front-impl-design.md
+        optional_if_unrun: true
+      - from_step: front-impl-design-reviews
+        reports:
+          - front-impl-design-bff-review.md
+          - front-impl-design-security-review.md
+        optional_if_unrun: true
+      - from_step: front-impl-revise-design
+        reports:
+          - front-impl-revise-design.md
+        optional_if_unrun: true
+      - from_step: front-impl-implement
+        reports:
+          - front-impl-implement.md
+        optional_if_unrun: true
+      - from_step: front-impl-post-reviews
+        reports:
+          - front-impl-post-ui-review.md
+          - front-impl-post-bff-review.md
+          - front-impl-post-security-review.md
+          - front-impl-post-qa-review.md
+        optional_if_unrun: true
+      - from_step: front-impl-repair
+        reports:
+          - front-impl-repair.md
+        optional_if_unrun: true
+    output_contracts:
+      report:
+        - name: front-impl-finalize.md
+          format: front-impl-finalize
+    rules:
+      - condition: when(true)
+        next: ABORT

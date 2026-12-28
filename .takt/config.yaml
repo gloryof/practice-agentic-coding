@@ -29,6 +29,16 @@ provider_profiles:
       front-policy-post-bff-review: readonly
       front-policy-post-security-review: readonly
       front-policy-post-qa-review: readonly
+      front-impl-analyze: readonly
+      front-impl-ui-design: readonly
+      front-impl-design: readonly
+      front-impl-design-bff-review: readonly
+      front-impl-design-security-review: readonly
+      front-impl-revise-design: readonly
+      front-impl-post-ui-review: readonly
+      front-impl-post-bff-review: readonly
+      front-impl-post-security-review: readonly
+      front-impl-post-qa-review: readonly
 
 concurrency: 1
 workflow_command_gates:
