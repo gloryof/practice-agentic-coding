@@ -8,24 +8,26 @@
 | 参照名 | 参照先 | 使用ワークフロー |
 |---|---|---|
 | `adaptor-scope` | `.takt/workflows/adaptor-implementation/scope.md` | `adaptor-implementation` |
-| `api-architecture` | `api/docs/architecture.md` | `user-story-creation`, `adaptor-implementation` |
-| `api-operational-guidelines` | `api/docs/operational-nonfunctional-guidelines.md` | `user-story-creation`, `adaptor-implementation` |
-| `api-rules` | `api/AGENTS.md` | `domain-model-implementation`, `adaptor-implementation` |
-| `backend` | `api/docs/backend-guidelines.md` | `domain-model-implementation`, `adaptor-implementation` |
+| `api-architecture` | `api/docs/architecture.md` | `user-story-creation`, `adaptor-implementation`, `server-design-policy-change` |
+| `api-operational-guidelines` | `api/docs/operational-nonfunctional-guidelines.md` | `user-story-creation`, `adaptor-implementation`, `server-design-policy-change` |
+| `api-rules` | `api/AGENTS.md` | `domain-model-implementation`, `adaptor-implementation`, `server-design-policy-change` |
+| `backend` | `api/docs/backend-guidelines.md` | `domain-model-implementation`, `adaptor-implementation`, `server-design-policy-change` |
 | `domain-exploration` | `product/domain-context/README.md` | `domain-model-implementation`, `user-story-creation`, `adaptor-implementation` |
-| `operational-baseline` | `product/operational-nonfunctional-baseline.md` | `user-story-creation`, `adaptor-implementation` |
-| `repository-rules` | `AGENTS.md` | `domain-model-implementation`, `user-story-creation`, `adaptor-implementation` |
+| `operational-baseline` | `product/operational-nonfunctional-baseline.md` | `user-story-creation`, `adaptor-implementation`, `server-design-policy-change` |
+| `repository-rules` | `AGENTS.md` | `domain-model-implementation`, `user-story-creation`, `adaptor-implementation`, `server-design-policy-change` |
+| `server-design-policy-scope` | `.takt/workflows/server-design-policy-change/scope.md` | `server-design-policy-change` |
 | `specification-update` | `agents/rules/specification-update-rules.md` | `domain-model-implementation`, `user-story-creation` |
-| `todo-tracking` | `task/todo/README.md` | `domain-model-implementation`, `user-story-creation`, `adaptor-implementation` |
+| `todo-tracking` | `task/todo/README.md` | `domain-model-implementation`, `user-story-creation`, `adaptor-implementation`, `server-design-policy-change` |
 | `ubiquitous-language` | `product/ubiquitous/governance.md` | `user-story-creation` |
 
 ## knowledge
 
 | 参照名 | 参照先 | 使用ワークフロー |
 |---|---|---|
-| `adaptor-dba-review-checklist` | `.takt/workflows/adaptor-implementation/adaptor-dba-review/review-checklist.md` | `adaptor-implementation` |
-| `adaptor-security-review-checklist` | `.takt/workflows/adaptor-implementation/adaptor-security-review/review-checklist.md` | `adaptor-implementation` |
-| `adaptor-server-review-checklist` | `.takt/workflows/adaptor-implementation/adaptor-server-review/review-checklist.md` | `adaptor-implementation` |
+| `adaptor-dba-review-checklist` | `.takt/workflows/adaptor-implementation/adaptor-dba-review/review-checklist.md` | `adaptor-implementation`, `server-design-policy-change` |
+| `adaptor-security-review-checklist` | `.takt/workflows/adaptor-implementation/adaptor-security-review/review-checklist.md` | `adaptor-implementation`, `server-design-policy-change` |
+| `adaptor-server-review-checklist` | `.takt/workflows/adaptor-implementation/adaptor-server-review/review-checklist.md` | `adaptor-implementation`, `server-design-policy-change` |
+| `design-policy-qa-checklist` | `.takt/workflows/server-design-policy-change/qa-review/review-checklist.md` | `server-design-policy-change` |
 | `existing-story-index` | `task/user-stories/index.md` | `user-story-creation` |
 | `product-foundation` | `product/product-foundation.md` | `user-story-creation` |
 | `security-review-checklist` | `.takt/workflows/user-story-creation/user-story-security-review/review-checklist.md` | `user-story-creation` |

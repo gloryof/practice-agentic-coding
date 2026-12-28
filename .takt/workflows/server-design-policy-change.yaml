@@ -1,0 +1,393 @@
+name: server-design-policy-change
+description: 依頼者が変更したAPI設計方針をレビューし、合意した方針をコードとテストに適用する。
+max_steps: 9
+initial_step: design-policy-analyze
+policies:
+  repository-rules: ../../AGENTS.md
+  todo-tracking: ../../task/todo/README.md
+  api-rules: ../../api/AGENTS.md
+  backend: ../../api/docs/backend-guidelines.md
+  api-architecture: ../../api/docs/architecture.md
+  api-operational-guidelines: ../../api/docs/operational-nonfunctional-guidelines.md
+  operational-baseline: ../../product/operational-nonfunctional-baseline.md
+  server-design-policy-scope: ../../.takt/workflows/server-design-policy-change/scope.md
+knowledge:
+  adaptor-server-review-checklist: ../../.takt/workflows/adaptor-implementation/adaptor-server-review/review-checklist.md
+  adaptor-dba-review-checklist: ../../.takt/workflows/adaptor-implementation/adaptor-dba-review/review-checklist.md
+  adaptor-security-review-checklist: ../../.takt/workflows/adaptor-implementation/adaptor-security-review/review-checklist.md
+  design-policy-qa-checklist: ./server-design-policy-change/qa-review/review-checklist.md
+report_formats:
+  design-policy-analyze: ./server-design-policy-change/analyze/output-contracts.md
+  design-policy-server-review: ./server-design-policy-change/server-review/output-contracts.md
+  design-policy-dba-review: ./server-design-policy-change/dba-review/output-contracts.md
+  design-policy-security-review: ./server-design-policy-change/security-review/output-contracts.md
+  design-policy-qa-review: ./server-design-policy-change/qa-review/output-contracts.md
+  design-policy-agree: ./server-design-policy-change/agree/output-contracts.md
+  design-policy-implement: ./server-design-policy-change/implement/output-contracts.md
+  design-policy-finalize: ./server-design-policy-change/finalize/output-contracts.md
+steps:
+  - name: design-policy-analyze
+    persona: backend-engineer
+    edit: false
+    required_permission_mode: readonly
+    policy:
+      - repository-rules
+      - server-design-policy-scope
+      - todo-tracking
+      - api-rules
+      - backend
+      - api-architecture
+      - api-operational-guidelines
+      - operational-baseline
+    instruction: |
+      依頼者が変更した設計方針文書、変更意図、関連するAPI設計文書とコードへの参照を入力とする。
+      詳細調査前に関連するactive TODOを確認する。
+      作業開始時の差分と依頼を照合してレビュー対象の文書を特定し、方針変更の影響範囲とDB・セキュリティ・テストの各レビューの要否を整理する。
+    output_contracts:
+      report:
+        - name: design-policy-analyze.md
+          format: design-policy-analyze
+    rules:
+      - condition: レビュー対象と影響範囲を特定できた
+        next: design-policy-reviews
+      - condition: 入力が不足している、または対象外の変更が必要
+        next: design-policy-blocked
+  - name: design-policy-reviews
+    concurrency: 4
+    parallel:
+      - name: design-policy-server-review
+        persona: server-architecture-reviewer
+        edit: false
+        required_permission_mode: readonly
+        policy:
+          - repository-rules
+          - server-design-policy-scope
+          - api-rules
+          - backend
+          - api-architecture
+          - api-operational-guidelines
+          - operational-baseline
+        knowledge:
+          - adaptor-server-review-checklist
+        instruction: |
+          分析と対象文書を確認する。
+          変更前後の方針を比較し、責務・依存方向、運用性・可観測性、コスト、既存規約や実装との整合を評価する。
+          影響範囲を判断するために不足する関連設計文書があれば、追加・修正の対象と理由を特定する。
+        input_reports:
+          - from_step: design-policy-analyze
+            reports:
+              - design-policy-analyze.md
+        output_contracts:
+          report:
+            - name: design-policy-server-review.md
+              format: design-policy-server-review
+        rules:
+          - condition: 実施不能または対象外の変更が必要
+          - condition: 方針文書または関連設計文書に修正・追加が必要
+          - condition: 修正・追加は不要
+      - name: design-policy-dba-review
+        persona: dba-reviewer
+        edit: false
+        required_permission_mode: readonly
+        policy:
+          - repository-rules
+          - server-design-policy-scope
+          - api-rules
+          - backend
+          - api-architecture
+          - api-operational-guidelines
+          - operational-baseline
+        knowledge:
+          - adaptor-dba-review-checklist
+        instruction: |
+          分析と対象文書を確認する。 DBへの影響がなければ対象外として記録する。
+          データ整合性、クエリ・トランザクション、移行と復旧への影響を評価する。
+          影響範囲を判断するために不足する関連設計文書があれば、追加・修正の対象と理由を特定する。
+        input_reports:
+          - from_step: design-policy-analyze
+            reports:
+              - design-policy-analyze.md
+        output_contracts:
+          report:
+            - name: design-policy-dba-review.md
+              format: design-policy-dba-review
+        rules:
+          - condition: 実施不能または対象外の変更が必要
+          - condition: 方針文書または関連設計文書に修正・追加が必要
+          - condition: 修正・追加は不要
+      - name: design-policy-security-review
+        persona: security-engineer-reviewer
+        edit: false
+        required_permission_mode: readonly
+        policy:
+          - repository-rules
+          - server-design-policy-scope
+          - api-rules
+          - backend
+          - api-architecture
+          - api-operational-guidelines
+          - operational-baseline
+        knowledge:
+          - adaptor-security-review-checklist
+        instruction: |
+          分析と対象文書を確認する。 セキュリティへの影響がなければ対象外として記録する。
+          信頼境界、認証・認可、入力検証、データ保護、ログやエラーからの情報露出を評価する。
+          影響範囲を判断するために不足する関連設計文書があれば、追加・修正の対象と理由を特定する。
+        input_reports:
+          - from_step: design-policy-analyze
+            reports:
+              - design-policy-analyze.md
+        output_contracts:
+          report:
+            - name: design-policy-security-review.md
+              format: design-policy-security-review
+        rules:
+          - condition: 実施不能または対象外の変更が必要
+          - condition: 方針文書または関連設計文書に修正・追加が必要
+          - condition: 修正・追加は不要
+      - name: design-policy-qa-review
+        persona: qa-test-reviewer
+        edit: false
+        required_permission_mode: readonly
+        knowledge:
+          - design-policy-qa-checklist
+        policy:
+          - repository-rules
+          - server-design-policy-scope
+          - api-rules
+          - backend
+          - api-architecture
+          - api-operational-guidelines
+          - operational-baseline
+        instruction: |
+          分析と対象文書を確認する。 テストへの影響がなければ対象外として記録する。
+          テスト方針、検証する契約、境界条件、回帰検出、既存テストとの整合を評価する。
+          影響範囲を判断するために不足する関連設計文書があれば、追加・修正の対象と理由を特定する。
+        input_reports:
+          - from_step: design-policy-analyze
+            reports:
+              - design-policy-analyze.md
+        output_contracts:
+          report:
+            - name: design-policy-qa-review.md
+              format: design-policy-qa-review
+        rules:
+          - condition: 実施不能または対象外の変更が必要
+          - condition: 方針文書または関連設計文書に修正・追加が必要
+          - condition: 修正・追加は不要
+    rules:
+      - condition: any("実施不能または対象外の変更が必要")
+        next: design-policy-blocked
+      - condition: any("方針文書または関連設計文書に修正・追加が必要")
+        next: design-policy-agree
+      - condition: all("修正・追加は不要")
+        next: design-policy-implement
+      - condition: when(true)
+        next: design-policy-blocked
+  - name: design-policy-agree
+    persona: backend-engineer
+    edit: false
+    required_permission_mode: readonly
+    policy:
+      - repository-rules
+      - server-design-policy-scope
+      - api-rules
+      - backend
+      - api-architecture
+      - api-operational-guidelines
+      - operational-baseline
+    instruction: |
+      各レビューの指摘と追加・更新する文書を整理し、対応案を依頼者に提示する。
+      依頼者が対象文書と対応案をすべて明示的に承認した場合は、その内容を確定する。
+      初回に承認が得られていない場合は、確認事項と回答してほしい判断を応答本文にも示す。
+      前回の調整レポートがある場合は、その提示内容と今回の依頼者の回答を照合する。
+      回答後も合意できない場合や承認範囲が不明な場合は確認待ちとする。
+    input_reports:
+      - from_step: design-policy-analyze
+        reports:
+          - design-policy-analyze.md
+      - from_step: design-policy-reviews
+        reports:
+          - design-policy-server-review.md
+          - design-policy-dba-review.md
+          - design-policy-security-review.md
+          - design-policy-qa-review.md
+      - from_step: design-policy-agree
+        reports:
+          - design-policy-agree.md
+        previous_only: true
+    output_contracts:
+      report:
+        - name: design-policy-agree.md
+          format: design-policy-agree
+    rules:
+      - condition: 必要な対応と対象文書のすべてに依頼者が明示的に合意した
+        next: design-policy-implement
+      - condition: 初回の提示で依頼者の回答が必要
+        requires_user_input: true
+        interactive_only: true
+      - condition: 回答後も未合意、または人間の判断が必要
+        next: design-policy-blocked
+      - condition: when(true)
+        next: design-policy-blocked
+  - name: design-policy-implement
+    persona: backend-engineer
+    edit: true
+    required_permission_mode: edit
+    policy:
+      - repository-rules
+      - server-design-policy-scope
+      - api-rules
+      - backend
+      - api-architecture
+      - api-operational-guidelines
+      - operational-baseline
+    instruction: |
+      修正が必要なレビュー指摘がある場合は、合意レポートで明示的な承認を確認し、合意内容を方針文書と関連設計文書へ反映する。
+      レビューで修正・追加が不要だった場合は、レビュー済みの文書を確定方針として扱う。
+      確定方針に従い対象コードとテストを更新し、設計文書の整合性と参照先を確認する。
+      UnitTest変更時のQAレビューやDB・セキュリティへの影響に応じた専門レビューを行う。
+      主要HTTPフローに影響する場合は run-api-e2e に従って接続を検証する。
+    input_reports:
+      - from_step: design-policy-analyze
+        reports:
+          - design-policy-analyze.md
+      - from_step: design-policy-reviews
+        reports:
+          - design-policy-server-review.md
+          - design-policy-dba-review.md
+          - design-policy-security-review.md
+          - design-policy-qa-review.md
+      - from_step: design-policy-agree
+        reports:
+          - design-policy-agree.md
+        optional_if_unrun: true
+    output_contracts:
+      report:
+        - name: design-policy-implement.md
+          format: design-policy-implement
+    rules:
+      - condition: 確定方針の適用と変更に応じた必須レビュー・テストが完了した
+        next: design-policy-format
+      - condition: 合意不足、対象外の変更、未確定事項、または必須検証の失敗で完了できない
+        next: design-policy-blocked
+  - name: design-policy-format
+    kind: system
+    system_inputs:
+      - type: command
+        as: result
+        command: ./api/gradlew -p api ktlintFormat --console=plain
+        timeout_ms: 1800000
+    rules:
+      - condition: when(context.design-policy-format.result.exit_code == 0)
+        next: design-policy-api-check
+      - condition: when(true)
+        next: design-policy-blocked
+  - name: design-policy-api-check
+    kind: system
+    system_inputs:
+      - type: command
+        as: result
+        command: ./api/scripts/run-api-check.sh
+        timeout_ms: 1800000
+    rules:
+      - condition: when(context.design-policy-api-check.result.exit_code == 0)
+        next: design-policy-docs-check
+      - condition: when(true)
+        next: design-policy-blocked
+  - name: design-policy-docs-check
+    kind: system
+    system_inputs:
+      - type: command
+        as: result
+        command: python3 scripts/check-docs.py
+        timeout_ms: 60000
+    rules:
+      - condition: when(context.design-policy-docs-check.result.exit_code == 0)
+        next: design-policy-finalize
+      - condition: when(true)
+        next: design-policy-blocked
+  - name: design-policy-finalize
+    persona: backend-engineer
+    edit: true
+    required_permission_mode: edit
+    policy:
+      - repository-rules
+      - server-design-policy-scope
+      - todo-tracking
+    instruction: |
+      確定した方針と実装、必須レビュー、整形・API・文書チェックの結果に基づき完成条件を判定する。
+      未解決事項を既存TODOと照合し、該当するTODOがなければテンプレートに従って起票する。
+      文書を変更した場合は文書チェックを実行する。
+      この実行で自分が変更した内容だけをステージする。依頼者の変更が同じファイルにある場合は、その差分と既存のステージ状態を保持する。
+      git status --short でステージ結果を確認する。
+    input_reports:
+      - from_step: design-policy-analyze
+        reports:
+          - design-policy-analyze.md
+        optional_if_unrun: true
+      - from_step: design-policy-reviews
+        reports:
+          - design-policy-server-review.md
+          - design-policy-dba-review.md
+          - design-policy-security-review.md
+          - design-policy-qa-review.md
+        optional_if_unrun: true
+      - from_step: design-policy-agree
+        reports:
+          - design-policy-agree.md
+        optional_if_unrun: true
+      - from_step: design-policy-implement
+        reports:
+          - design-policy-implement.md
+        optional_if_unrun: true
+    output_contracts:
+      report:
+        - name: design-policy-finalize.md
+          format: design-policy-finalize
+    rules:
+      - condition: 完成条件をすべて満たした
+        next: COMPLETE
+      - condition: 完成条件を満たせない
+        next: ABORT
+  - name: design-policy-blocked
+    persona: backend-engineer
+    edit: true
+    required_permission_mode: edit
+    policy:
+      - repository-rules
+      - server-design-policy-scope
+      - todo-tracking
+    instruction: |
+      確認待ちの理由を確定する。コマンド検証から遷移した場合は直前の工程と検証ログを確認する。
+      未解決事項を既存TODOと照合し、該当するTODOがなければテンプレートに従って起票する。
+      文書を変更した場合は文書チェックを実行する。
+      この実行で自分が変更した内容だけをステージする。依頼者の変更が同じファイルにある場合は、その差分と既存のステージ状態を保持する。
+      git status --short でステージ結果を確認する。
+    input_reports:
+      - from_step: design-policy-analyze
+        reports:
+          - design-policy-analyze.md
+        optional_if_unrun: true
+      - from_step: design-policy-reviews
+        reports:
+          - design-policy-server-review.md
+          - design-policy-dba-review.md
+          - design-policy-security-review.md
+          - design-policy-qa-review.md
+        optional_if_unrun: true
+      - from_step: design-policy-agree
+        reports:
+          - design-policy-agree.md
+        optional_if_unrun: true
+      - from_step: design-policy-implement
+        reports:
+          - design-policy-implement.md
+        optional_if_unrun: true
+    output_contracts:
+      report:
+        - name: design-policy-finalize.md
+          format: design-policy-finalize
+    rules:
+      - condition: when(true)
+        next: ABORT

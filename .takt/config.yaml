@@ -12,6 +12,12 @@ provider_profiles:
       adaptor-dba-review: readonly
       adaptor-security-review: readonly
       adaptor-test-patterns: readonly
+      design-policy-analyze: readonly
+      design-policy-server-review: readonly
+      design-policy-dba-review: readonly
+      design-policy-security-review: readonly
+      design-policy-qa-review: readonly
+      design-policy-agree: readonly
 
 concurrency: 1
 workflow_command_gates:
