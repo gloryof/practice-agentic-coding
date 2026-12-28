@@ -17,7 +17,7 @@ description: 図書館利用者向けフロントエンドの情報設計、画�
 - 変更またはレビューしたい画面、導線、コンポーネント、状態
 
 ## ワークフロー
-1. `agents/roles/product-designer.md`を読み、責務境界と判断原則を適用する。
+1. `.takt/facets/personas/product-designer.md`を読み、責務境界と判断原則を適用する。
 2. `product/product-foundation.md`と`product/domain-context/README.md`を読み、対象のユーザーストーリーから関連ユースケースを特定する。
 3. ユーザー目標、入口、完了条件、必要情報、主要操作、失敗時の回復を整理する。
 4. `frontend/docs/frontend-guidelines.md`、`frontend/docs/design-system.md`、`frontend/docs/state-and-event-management.md`を読み、既存のUI境界と状態規則を確認する。

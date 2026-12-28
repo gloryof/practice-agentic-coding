@@ -65,13 +65,13 @@
 
 ```text
 .takt/workflows/
+├── <workflow>.yaml
 └── <workflow>/
-    ├── workflow.yaml
     └── <step>/
         └── （外部ファイル化した内容）
 ```
 
-- ワークフローの工程・分岐・終了条件は `workflow.yaml` を正本とする。
+- ワークフローの工程・分岐・終了条件は `.takt/workflows/<workflow>.yaml` を正本とする。
 - ステップごとに外部ファイル化した内容は、そのステップのディレクトリに配置する。
 - ステップごとのレポート要件は `<step>/output-contracts.md` に外部化する。  
   `report_formats` で参照名とファイルを対応付け、`output_contracts` から使用する。

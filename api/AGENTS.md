@@ -15,7 +15,7 @@
 ## レビュー要件
 - `MUST` API の実装またはレビュー結果に、確認したルールを示す簡潔な準拠メモを含める。
 - `MUST` 依存方向違反および HTTP メソッドの誤用をブロッキング指摘として扱う。
-- `MUST` UnitTest の変更を確定する前に `qa-test-reviewer` の観点でレビューする。
+- `MUST` UnitTest の変更を確定する前に、[QAレビュアーの判断原則](../.takt/facets/personas/qa-test-reviewer.md)と[テストのレビュー観点](../.takt/workflows/server-design-policy-change/qa-review/review-checklist.md)に従ってレビューする。
 - `SHOULD` `rg -n "throw " api/src/main/kotlin` を実行し、ビジネス制御を目的とする例外送出が Web レイヤに限定されていることを確認する。
 - `SHOULD` Command コンテキストのドメインパッケージが `model/event/constraint/service/repository` の分類に従うことを確認する。
 

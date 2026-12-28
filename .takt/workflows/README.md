@@ -27,6 +27,7 @@
 | `specification-update` | `agents/rules/specification-update-rules.md` | `domain-model-implementation`, `user-story-creation`, `front-design-policy-change`, `front-implementation` |
 | `todo-tracking` | `task/todo/README.md` | `domain-model-implementation`, `user-story-creation`, `adaptor-implementation`, `server-design-policy-change`, `front-design-policy-change`, `front-implementation` |
 | `ubiquitous-language` | `product/ubiquitous/governance.md` | `user-story-creation` |
+| `user-story-rules` | `task/user-stories/README.md` | `user-story-creation` |
 
 ## knowledge
 

@@ -12,8 +12,8 @@
 |---|---|---|---|---|
 | `01-code-investigation` | 軽量 | コード調査 | 読み取り専用調査のルーティングとコード探索 | 定義済み |
 | `02-minor-change` | 軽量 | 軽微変更 | 小規模変更で省略できる文書、レビュー、検証 | 定義済み |
-| `03-user-story-creation` | 主系列 | ユーザーストーリー作成 | `po-story`、プロダクト前提、受け入れ条件 | 定義済み |
-| `04-domain-model-specification` | 主系列 | ドメインモデル仕様作成 | `po-spec`、ドメイン探索、仕様正本の更新 | 定義済み |
+| `03-user-story-creation` | 主系列 | ユーザーストーリー作成 | `user-story-creation`、プロダクト前提、受け入れ条件 | 定義済み |
+| `04-domain-model-specification` | 主系列 | ドメインモデル仕様作成 | POの判断原則、ドメイン探索、仕様正本の更新 | 定義済み |
 | `05-api-implementation` | 主系列 | API実装 | 固定仕様からのサーバー実装、レビュー、検証 | 定義済み |
 | `06-frontend-implementation` | 主系列 | フロントエンド実装 | 固定仕様からの画面・BFF実装、レビュー、検証 | 定義済み |
 | `07-api-architecture-policy` | 技術方針文書 | APIアーキテクチャ方針変更 | 設計判断、非機能前提、設計方針レビュー | 定義済み |

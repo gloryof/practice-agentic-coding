@@ -12,8 +12,7 @@
 
 - ワークフローの選択は必須ではない。  
   ユーザーがワークフローを指定した場合は、その指定を優先する。
-- ユーザーから指定がなく、ワークフローの選択が作業に役立つ場合は、`.codex/skills/workflow-selector/SKILL.md` に従って候補を提案できる。  
-  スキルを使う場合は、候補を提示してユーザーの選択を待つ。
+- ユーザーから指定がなく、ワークフローの選択が作業に役立つ場合は、下の一覧から候補と適合理由を提示し、ユーザーの選択を待つ。
 - ワークフローを選択しない場合は、リポジトリの共通規則、対象ディレクトリの規則、依頼内容に必要なスキル・参照・検証に従って作業する。
 - 選択前は一覧のタイトルだけを参照する。  
   違いを判断する補足が必要な場合に限り、候補の目的・適用範囲を確認して短く説明する。  
@@ -23,36 +22,37 @@
 
 ### 定義済みワークフロー
 
-以下の一覧を、ユーザーが選択できるワークフローの正本とする。  
-ベースディレクトリは `agents/flows/`
+以下の一覧を、ユーザーが選択できるワークフローの入口とする。  
+選択済みのフローは、リポジトリルートから `takt -w <ワークフロー名> -t "依頼内容"` で実行する。
 
 #### プロダクト共通
 
-| タイトル | 定義文書                                                  |
-|---|-------------------------------------------------------|
-| ユーザーストーリー作成フロー | `product/user-story-creation-flow.md`    |
-| ドメインモデル実装フロー | `product/domain-model-implementation.md` |
+| タイトル | ワークフロー名 | TAKT定義 |
+|---|---|---|
+| ユーザーストーリー作成フロー | `user-story-creation` | [定義](.takt/workflows/user-story-creation.yaml) |
+| ドメインモデル実装フロー | `domain-model-implementation` | [定義](.takt/workflows/domain-model-implementation.yaml) |
 
 #### サーバサイド
 
-| タイトル | 定義文書 |
-|---|---|
-| アダプター実装フロー | `server-side/adaptor-implementation-flow.md` |
-| 設計方針変更レビューフロー | `server-side/change-design-policy.md` |
+| タイトル | ワークフロー名 | TAKT定義 |
+|---|---|---|
+| アダプター実装フロー | `adaptor-implementation` | [定義](.takt/workflows/adaptor-implementation.yaml) |
+| 設計方針変更レビューフロー | `server-design-policy-change` | [定義](.takt/workflows/server-design-policy-change.yaml) |
 
 #### フロントエンド
 
-| タイトル | 定義文書 |
-|---|---|
-| フロントエンド実装フロー | `front/implementation.md` |
-| フロントエンド設計方針変更レビューフロー | `front/change-design-policy.md` |
+| タイトル | ワークフロー名 | TAKT定義 |
+|---|---|---|
+| フロントエンド実装フロー | `front-implementation` | [定義](.takt/workflows/front-implementation.yaml) |
+| フロントエンド設計方針変更レビューフロー | `front-design-policy-change` | [定義](.takt/workflows/front-design-policy-change.yaml) |
 
 ### ワークフローを適用しない場合
 
 - リポジトリの共通規則、対象ディレクトリの規則、変更内容に必要な検証に従って作業する。
 - 必要なスキルは依頼内容と各スキルの適用条件から選び、選択したスキルの`SKILL.md`を読む。
-- ユーザーストーリー新規作成以外のプロダクト仕様の作成・更新・Q&Aは、ユーザー価値、業務上の振る舞い、データの意味や有効状態、受け入れ条件についてPO判断が必要な場合に`po-spec`を使用する。
-- 依頼名に「仕様」または「設計」が含まれていても、既存のプロダクト仕様と技術規則だけで判断できる場合は`po-spec`を使用しない。
+- ユーザー価値、業務上の振る舞い、データの意味や有効状態、受け入れ条件についてPO判断が必要な場合は、`.takt/facets/personas/po.md` と仕様更新ルールに従う。
+- 仕様に関する質問や単独の仕様判断では、対象の正本を確認し、判断の根拠、対象範囲、未確定事項を示す。  
+  実装を伴う作業は適用範囲に合うTAKTフローで扱う。
 - 実装依頼では、詳細調査や実装の前に`task/todo/README.md`に従って関連するactive TODOを確認し、仕様への影響と必要なレビュー・検証を判断する。
 
 ### 作業条件に応じた追加参照
@@ -91,7 +91,7 @@ AIの会話・回答と、新規作成または更新する文書には、次の
 
 ## ドキュメントのパス方針
 - AI生成文書および人手作成文書には、マシンローカルな絶対パス（例: `/Users/...`, `/home/...`, `C:\Users\...`, `file:///...`）を `MUST NOT` で含めない。
-- このリポジトリ内のファイル参照は、`.codex/skills/po-spec/SKILL.md` のようなリポジトリ相対パスを `MUST` で使用する。
+- このリポジトリ内のファイル参照は、`agents/rules/specification-update-rules.md` のようなリポジトリ相対パスを `MUST` で使用する。
 - 外部パスが不可避な場合のみ、`$CODEX_HOME/skills/...` のような環境変数を `MUST` で使用し、その理由を説明する。
 - ドキュメント変更を確定する前に `python3 scripts/check-docs.py` を `MUST` で実行する。  
   記述規則は `docs/markdown-writing-rules.md` に従う。

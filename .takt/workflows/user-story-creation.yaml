@@ -11,6 +11,7 @@ policies:
   api-operational-guidelines: ../../api/docs/operational-nonfunctional-guidelines.md
   operational-baseline: ../../product/operational-nonfunctional-baseline.md
   todo-tracking: ../../task/todo/README.md
+  user-story-rules: ../../task/user-stories/README.md
 knowledge:
   product-foundation: ../../product/product-foundation.md
   existing-story-index: ../../task/user-stories/index.md
@@ -36,6 +37,7 @@ steps:
       - specification-update
       - domain-exploration
       - ubiquitous-language
+      - user-story-rules
     edit: true
     required_permission_mode: edit
     instruction: |
@@ -158,6 +160,7 @@ steps:
       - todo-tracking
       - domain-exploration
       - ubiquitous-language
+      - user-story-rules
     input_reports:
       - from_step: draft
         reports:

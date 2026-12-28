@@ -39,12 +39,11 @@
 - 実装詳細（API/データ/テスト設計）はユーザーストーリー外で扱われていること。
 
 ## ルーティング
-- ストーリーの作成・改善には `po-story` を使用する。
-- プロダクト意図、要件、受け入れ条件の判断には `po-spec` を使用する。
-- 必要に応じて、以下のエンジニアリングレビュー系スキルを使用する。
-- `qa-test-reviewer`
-- `security-engineer-reviewer`
-- `server-architecture-reviewer`
+- ストーリーの新規作成には [ユーザーストーリー作成フロー](../../.takt/workflows/user-story-creation.yaml) を使用する。
+- 既存ストーリーを改善する場合は、変更内容に応じて `agents/rules/specification-update-rules.md` を適用する。
+- プロダクト意図、要件、受け入れ条件の判断には [POの判断原則](../../.takt/facets/personas/po.md) を適用する。
+- 技術レビューが必要な場合は、選択したTAKTフローのレビュー工程に従う。  
+  単独レビューでは、該当する [共通persona](../../.takt/facets/personas/) の判断原則を適用する。
 - `api/` 配下での作業は `api/AGENTS.md` と `api/docs/backend-guidelines.md` に従う。
 - 用語の判断や文言チェックは次を参照する。
 - `product/ubiquitous/terms.md`

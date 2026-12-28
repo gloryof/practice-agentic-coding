@@ -40,4 +40,5 @@ TAKTによる工程制御を既存リポジトリへ適用した経験がなく�
 
 - [TAKTのprovider設定形式を統一する](2026-12-06-01-align-takt-runtime-provider-config.md)
 - [ユーザーストーリー作成定義の未定義policy参照を整理する](done/2026-12-13-01-resolve-user-story-policy-references.md)（完了）
-- [TAKTへ移行したロールとワークフロー専用スキルを削除する](2026-12-13-02-remove-migrated-roles-and-workflow-skills.md)
+- [TAKTへ移行したロールとワークフロー専用スキルを削除する](done/2026-12-13-02-remove-migrated-roles-and-workflow-skills.md)（完了）
+- [定義済みワークフロー全件の案内をTAKT定義に切り替える](done/2026-12-20-01-update-workflow-references.md)（完了）
