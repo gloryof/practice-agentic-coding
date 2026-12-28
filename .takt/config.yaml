@@ -18,6 +18,17 @@ provider_profiles:
       design-policy-security-review: readonly
       design-policy-qa-review: readonly
       design-policy-agree: readonly
+      front-policy-analyze: readonly
+      front-policy-ui-review: readonly
+      front-policy-bff-review: readonly
+      front-policy-security-review: readonly
+      front-policy-qa-review: readonly
+      front-policy-agree: readonly
+      front-policy-implementation-route: readonly
+      front-policy-post-ui-review: readonly
+      front-policy-post-bff-review: readonly
+      front-policy-post-security-review: readonly
+      front-policy-post-qa-review: readonly
 
 concurrency: 1
 workflow_command_gates:

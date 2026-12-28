@@ -1,0 +1,694 @@
+name: front-design-policy-change
+description: 依頼者が変更したフロントエンド設計方針をレビューし、確定した方針を実装に適用する。
+max_steps: 13
+initial_step: front-policy-analyze
+policies:
+  repository-rules: ../../AGENTS.md
+  todo-tracking: ../../task/todo/README.md
+  frontend-rules: ../../frontend/AGENTS.md
+  frontend-guidelines: ../../frontend/docs/frontend-guidelines.md
+  frontend-quality: ../../frontend/docs/quality-and-nonfunctional-requirements.md
+  frontend-bff-architecture: ../../frontend/docs/bff/architecture.md
+  frontend-design-system: ../../frontend/docs/design-system.md
+  frontend-state-management: ../../frontend/docs/state-and-event-management.md
+  specification-update: ../../agents/rules/specification-update-rules.md
+  domain-exploration: ../../product/domain-context/README.md
+  operational-baseline: ../../product/operational-nonfunctional-baseline.md
+  front-design-policy-scope: ../../.takt/workflows/front-design-policy-change/scope.md
+knowledge:
+  product-foundation: ../../product/product-foundation.md
+  adaptor-server-review-checklist: ../../.takt/workflows/adaptor-implementation/adaptor-server-review/review-checklist.md
+  adaptor-security-review-checklist: ../../.takt/workflows/adaptor-implementation/adaptor-security-review/review-checklist.md
+  design-policy-qa-checklist: ../../.takt/workflows/server-design-policy-change/qa-review/review-checklist.md
+report_formats:
+  front-policy-analyze: ./front-design-policy-change/analyze/output-contracts.md
+  front-policy-ui-review: ./front-design-policy-change/ui-review/output-contracts.md
+  front-policy-bff-review: ./front-design-policy-change/bff-review/output-contracts.md
+  front-policy-security-review: ./front-design-policy-change/security-review/output-contracts.md
+  front-policy-qa-review: ./front-design-policy-change/qa-review/output-contracts.md
+  front-policy-agree: ./front-design-policy-change/agree/output-contracts.md
+  front-policy-implementation-route: ./front-design-policy-change/implementation-route/output-contracts.md
+  front-policy-implement: ./front-design-policy-change/implement/output-contracts.md
+  front-policy-repair: ./front-design-policy-change/repair/output-contracts.md
+  front-policy-finalize: ./front-design-policy-change/finalize/output-contracts.md
+steps:
+  - name: front-policy-analyze
+    persona: frontend-engineer
+    edit: false
+    required_permission_mode: readonly
+    policy:
+      - repository-rules
+      - front-design-policy-scope
+      - todo-tracking
+      - specification-update
+      - frontend-rules
+      - frontend-guidelines
+      - frontend-quality
+    instruction: |
+      依頼者が変更した方針文書、変更意図、直接影響するフロントエンド文書・コードへの参照を入力とする。
+      詳細調査前に関連するactive TODOを確認する。
+      変更された方針と関連規則・既存コードを照合し、適用範囲と規則間の矛盾を確認する。
+      UI・BFF設計・セキュリティ・テスト方針への影響と、修正が必要な文書・コードを特定する。
+    output_contracts:
+      report:
+        - name: front-policy-analyze.md
+          format: front-policy-analyze
+    rules:
+      - condition: 対象と適用範囲を特定しレビューを開始できる
+        next: front-policy-reviews
+      - condition: 入力不足またはプロダクト仕様・API側の判断や変更が必要
+        next: front-policy-blocked
+  - name: front-policy-reviews
+    concurrency: 4
+    parallel:
+      - name: front-policy-ui-review
+        persona: product-designer
+        edit: false
+        required_permission_mode: readonly
+        policy:
+          - repository-rules
+          - front-design-policy-scope
+          - frontend-rules
+          - frontend-guidelines
+          - frontend-quality
+          - domain-exploration
+          - frontend-design-system
+          - frontend-state-management
+        knowledge:
+          - product-foundation
+        instruction: |
+          分析結果と変更文書を確認する。画面構成、導線、UI状態、デザインシステムに影響する場合にレビューを実施し、該当する影響がなければ対象外とする。
+          利用者の目的、既存のユーザーストーリーとユースケースに照らし、情報順序、状態、操作の完了と回復、レスポンシブ、アクセシビリティ、共通UIの利用を評価する。
+        input_reports:
+          - from_step: front-policy-analyze
+            reports:
+              - front-policy-analyze.md
+        output_contracts:
+          report:
+            - name: front-policy-ui-review.md
+              format: front-policy-ui-review
+        rules:
+          - condition: レビュー実施不能または対象外の判断・変更が必要
+          - condition: 修正必須の指摘がある
+          - condition: 修正必須の指摘がない、または対象外
+      - name: front-policy-bff-review
+        persona: server-architecture-reviewer
+        edit: false
+        required_permission_mode: readonly
+        policy:
+          - repository-rules
+          - front-design-policy-scope
+          - frontend-rules
+          - frontend-guidelines
+          - frontend-quality
+          - frontend-bff-architecture
+          - operational-baseline
+        knowledge:
+          - adaptor-server-review-checklist
+        instruction: |
+          分析結果と変更文書を確認する。BFFのサービス境界、依存方向、運用性、可観測性、コストに影響する場合にレビューを実施し、該当する影響がなければ対象外とする。
+          BFFの責務、依存方向、API境界、障害分離、運用性、可観測性、コストを評価する。
+        input_reports:
+          - from_step: front-policy-analyze
+            reports:
+              - front-policy-analyze.md
+        output_contracts:
+          report:
+            - name: front-policy-bff-review.md
+              format: front-policy-bff-review
+        rules:
+          - condition: レビュー実施不能または対象外の判断・変更が必要
+          - condition: 修正必須の指摘がある
+          - condition: 修正必須の指摘がない、または対象外
+      - name: front-policy-security-review
+        persona: security-engineer-reviewer
+        edit: false
+        required_permission_mode: readonly
+        policy:
+          - repository-rules
+          - front-design-policy-scope
+          - frontend-rules
+          - frontend-guidelines
+          - frontend-quality
+          - frontend-bff-architecture
+          - operational-baseline
+        knowledge:
+          - adaptor-security-review-checklist
+        instruction: |
+          分析結果と変更文書を確認する。認証・認可、Cookie、秘密情報、信頼境界に影響する場合にレビューを実施し、該当する影響がなければ対象外とする。
+          認証・認可、Cookie、秘密情報、レンダリング境界をまたぐデータ、信頼境界の保護を評価する。
+        input_reports:
+          - from_step: front-policy-analyze
+            reports:
+              - front-policy-analyze.md
+        output_contracts:
+          report:
+            - name: front-policy-security-review.md
+              format: front-policy-security-review
+        rules:
+          - condition: レビュー実施不能または対象外の判断・変更が必要
+          - condition: 修正必須の指摘がある
+          - condition: 修正必須の指摘がない、または対象外
+      - name: front-policy-qa-review
+        persona: qa-test-reviewer
+        edit: false
+        required_permission_mode: readonly
+        policy:
+          - repository-rules
+          - front-design-policy-scope
+          - frontend-rules
+          - frontend-guidelines
+          - frontend-quality
+        knowledge:
+          - design-policy-qa-checklist
+        instruction: |
+          分析結果と変更文書を確認する。テスト方針、CIの安定性に影響する場合にレビューを実施し、該当する影響がなければ対象外とする。
+          検証対象の契約、境界条件、テストの独立性・再現性、fixture、ブラウザE2EとCIの安定性を評価する。
+        input_reports:
+          - from_step: front-policy-analyze
+            reports:
+              - front-policy-analyze.md
+        output_contracts:
+          report:
+            - name: front-policy-qa-review.md
+              format: front-policy-qa-review
+        rules:
+          - condition: レビュー実施不能または対象外の判断・変更が必要
+          - condition: 修正必須の指摘がある
+          - condition: 修正必須の指摘がない、または対象外
+    rules:
+      - condition: any("レビュー実施不能または対象外の判断・変更が必要")
+        next: front-policy-blocked
+      - condition: any("修正必須の指摘がある")
+        next: front-policy-agree
+      - condition: all("修正必須の指摘がない、または対象外")
+        next: front-policy-implementation-route
+      - condition: when(true)
+        next: front-policy-blocked
+  - name: front-policy-agree
+    persona: frontend-engineer
+    edit: false
+    required_permission_mode: readonly
+    policy:
+      - repository-rules
+      - front-design-policy-scope
+      - frontend-rules
+      - frontend-guidelines
+    instruction: |
+      分析と各レビューの指摘をまとめ、対象の方針文書・関連文書の修正案を依頼者に提示する。
+      依頼者が文書と対応案をすべて明示的に承認した場合は、その内容を確定する。
+      初回に承認が得られていない場合は、確認事項を応答本文にも示す。
+      前回の調整レポートがある場合は提示内容と今回の回答を照合し、合意できない場合は確認待ちとする。
+    input_reports:
+      - from_step: front-policy-analyze
+        reports:
+          - front-policy-analyze.md
+      - from_step: front-policy-reviews
+        reports:
+          - front-policy-ui-review.md
+          - front-policy-bff-review.md
+          - front-policy-security-review.md
+          - front-policy-qa-review.md
+      - from_step: front-policy-agree
+        reports:
+          - front-policy-agree.md
+        previous_only: true
+    output_contracts:
+      report:
+        - name: front-policy-agree.md
+          format: front-policy-agree
+    rules:
+      - condition: 必要な対応と対象文書のすべてに依頼者が明示的に合意した
+        next: front-policy-implement
+      - condition: 初回の提示で依頼者の回答が必要
+        requires_user_input: true
+        interactive_only: true
+      - condition: 回答後も未合意、または人間の判断が必要
+        next: front-policy-blocked
+      - condition: when(true)
+        next: front-policy-blocked
+  - name: front-policy-implementation-route
+    persona: frontend-engineer
+    edit: false
+    required_permission_mode: readonly
+    policy:
+      - repository-rules
+      - front-design-policy-scope
+    instruction: |
+      分析の規則間の矛盾や関連文書の修正指摘を確認する。
+    input_reports:
+      - from_step: front-policy-analyze
+        reports:
+          - front-policy-analyze.md
+      - from_step: front-policy-reviews
+        reports:
+          - front-policy-ui-review.md
+          - front-policy-bff-review.md
+          - front-policy-security-review.md
+          - front-policy-qa-review.md
+    output_contracts:
+      report:
+        - name: front-policy-implementation-route.md
+          format: front-policy-implementation-route
+    rules:
+      - condition: 文書の追加・修正に依頼者の合意が必要
+        next: front-policy-agree
+      - condition: 文書修正は不要でレビュー済みの方針をコードへ適用できる
+        next: front-policy-implement
+      - condition: 適用範囲の判断不能または対象外の対応が必要
+        next: front-policy-blocked
+  - name: front-policy-implement
+    persona: frontend-engineer
+    edit: true
+    required_permission_mode: edit
+    policy:
+      - repository-rules
+      - front-design-policy-scope
+      - frontend-rules
+      - frontend-guidelines
+      - frontend-quality
+    instruction: |
+      修正必須の文書変更がある場合は、依頼者の合意を確認して方針文書と関連文書に反映する。
+      現行の実装規則はフロントエンドガイドと詳細文書で整え、重要な設計判断の追加・置換では frontend/docs/ADR/README.md に従う。
+      コード変更前にNext.js同梱ドキュメントの関連ガイドを確認する。
+      確定方針をコードへ適用し、必要なテスト、Storybook、技術文書を更新する。適用箇所がない場合は根拠を示す。
+      実装後のUI、テスト、アーキテクチャ・セキュリティ境界への影響を判定する。
+      変更条件に応じた追加検証を実行する。必要な実APIブラウザE2E、複数ブラウザ、性能、API型、依存関係の検証は品質規則と npm scripts に従って選ぶ。
+      BFF、認証、API契約、利用者機能を変更する場合は、実APIブラウザE2Eを実行する。
+    input_reports:
+      - from_step: front-policy-analyze
+        reports:
+          - front-policy-analyze.md
+      - from_step: front-policy-reviews
+        reports:
+          - front-policy-ui-review.md
+          - front-policy-bff-review.md
+          - front-policy-security-review.md
+          - front-policy-qa-review.md
+      - from_step: front-policy-implementation-route
+        reports:
+          - front-policy-implementation-route.md
+        optional_if_unrun: true
+      - from_step: front-policy-agree
+        reports:
+          - front-policy-agree.md
+        optional_if_unrun: true
+    output_contracts:
+      report:
+        - name: front-policy-implement.md
+          format: front-policy-implement
+    rules:
+      - condition: 確定方針を適用し変更に応じた追加検証が完了した
+        next: front-policy-check
+      - condition: 適用不能、対象外の変更、未確定事項または必須検証の失敗がある
+        next: front-policy-blocked
+  - name: front-policy-check
+    kind: system
+    system_inputs:
+      - type: command
+        as: result
+        command: npm --prefix frontend run check
+        timeout_ms: 1800000
+    rules:
+      - condition: when(context.front-policy-check.result.exit_code == 0)
+        next: front-policy-post-reviews
+      - condition: when(true)
+        next: front-policy-blocked
+  - name: front-policy-post-reviews
+    concurrency: 4
+    parallel:
+      - name: front-policy-post-ui-review
+        persona: product-designer
+        edit: false
+        required_permission_mode: readonly
+        policy:
+          - repository-rules
+          - front-design-policy-scope
+          - frontend-rules
+          - frontend-guidelines
+          - frontend-quality
+          - domain-exploration
+          - frontend-design-system
+          - frontend-state-management
+        knowledge:
+          - product-foundation
+        instruction: |
+          実装レポートと対象差分を確認する。UI変更がある場合にレビューを実施し、該当する変更がない場合は対象外とする。
+          利用者の目的、既存のユーザーストーリーとユースケースに照らし、情報順序、状態、操作の完了と回復、レスポンシブ、アクセシビリティ、共通UIの利用を評価する。
+          修正工程を実行した場合は、修正箇所と前回指摘への対応を確認する。必須指摘が残る場合は確認待ちの理由を示す。
+        input_reports:
+          - from_step: front-policy-analyze
+            reports:
+              - front-policy-analyze.md
+          - from_step: front-policy-agree
+            reports:
+              - front-policy-agree.md
+            optional_if_unrun: true
+          - from_step: front-policy-implement
+            reports:
+              - front-policy-implement.md
+          - from_step: front-policy-repair
+            reports:
+              - front-policy-repair.md
+            optional_if_unrun: true
+          - from_step: front-policy-post-reviews
+            reports:
+              - front-policy-post-ui-review.md
+            previous_only: true
+        output_contracts:
+          report:
+            - name: front-policy-post-ui-review.md
+              format: front-policy-ui-review
+        rules:
+          - condition: レビュー実施不能または対象外の判断・変更が必要
+          - condition: 修正後も修正必須の指摘が残る
+          - condition: 修正必須の指摘がある
+          - condition: 修正必須の指摘がない、または対象外
+      - name: front-policy-post-bff-review
+        persona: server-architecture-reviewer
+        edit: false
+        required_permission_mode: readonly
+        policy:
+          - repository-rules
+          - front-design-policy-scope
+          - frontend-rules
+          - frontend-guidelines
+          - frontend-quality
+          - frontend-bff-architecture
+          - operational-baseline
+        knowledge:
+          - adaptor-server-review-checklist
+        instruction: |
+          実装レポートと対象差分を確認する。方針レビュー済みのアーキテクチャ境界を超える変更がある場合にレビューを実施し、該当する変更がない場合は対象外とする。
+          BFFの責務、依存方向、API境界、障害分離、運用性、可観測性、コストを評価する。
+          修正工程を実行した場合は、修正箇所と前回指摘への対応を確認する。必須指摘が残る場合は確認待ちの理由を示す。
+        input_reports:
+          - from_step: front-policy-analyze
+            reports:
+              - front-policy-analyze.md
+          - from_step: front-policy-agree
+            reports:
+              - front-policy-agree.md
+            optional_if_unrun: true
+          - from_step: front-policy-implement
+            reports:
+              - front-policy-implement.md
+          - from_step: front-policy-repair
+            reports:
+              - front-policy-repair.md
+            optional_if_unrun: true
+          - from_step: front-policy-post-reviews
+            reports:
+              - front-policy-post-bff-review.md
+            previous_only: true
+        output_contracts:
+          report:
+            - name: front-policy-post-bff-review.md
+              format: front-policy-bff-review
+        rules:
+          - condition: レビュー実施不能または対象外の判断・変更が必要
+          - condition: 修正後も修正必須の指摘が残る
+          - condition: 修正必須の指摘がある
+          - condition: 修正必須の指摘がない、または対象外
+      - name: front-policy-post-security-review
+        persona: security-engineer-reviewer
+        edit: false
+        required_permission_mode: readonly
+        policy:
+          - repository-rules
+          - front-design-policy-scope
+          - frontend-rules
+          - frontend-guidelines
+          - frontend-quality
+          - frontend-bff-architecture
+          - operational-baseline
+        knowledge:
+          - adaptor-security-review-checklist
+        instruction: |
+          実装レポートと対象差分を確認する。方針レビュー済みのセキュリティ境界を超える変更がある場合にレビューを実施し、該当する変更がない場合は対象外とする。
+          認証・認可、Cookie、秘密情報、レンダリング境界をまたぐデータ、信頼境界の保護を評価する。
+          修正工程を実行した場合は、修正箇所と前回指摘への対応を確認する。必須指摘が残る場合は確認待ちの理由を示す。
+        input_reports:
+          - from_step: front-policy-analyze
+            reports:
+              - front-policy-analyze.md
+          - from_step: front-policy-agree
+            reports:
+              - front-policy-agree.md
+            optional_if_unrun: true
+          - from_step: front-policy-implement
+            reports:
+              - front-policy-implement.md
+          - from_step: front-policy-repair
+            reports:
+              - front-policy-repair.md
+            optional_if_unrun: true
+          - from_step: front-policy-post-reviews
+            reports:
+              - front-policy-post-security-review.md
+            previous_only: true
+        output_contracts:
+          report:
+            - name: front-policy-post-security-review.md
+              format: front-policy-security-review
+        rules:
+          - condition: レビュー実施不能または対象外の判断・変更が必要
+          - condition: 修正後も修正必須の指摘が残る
+          - condition: 修正必須の指摘がある
+          - condition: 修正必須の指摘がない、または対象外
+      - name: front-policy-post-qa-review
+        persona: qa-test-reviewer
+        edit: false
+        required_permission_mode: readonly
+        policy:
+          - repository-rules
+          - front-design-policy-scope
+          - frontend-rules
+          - frontend-guidelines
+          - frontend-quality
+        knowledge:
+          - design-policy-qa-checklist
+        instruction: |
+          実装レポートと対象差分を確認する。テストコード、fixture、ブラウザE2E、CIの安定性への変更がある場合にレビューを実施し、該当する変更がない場合は対象外とする。
+          検証対象の契約、境界条件、テストの独立性・再現性、fixture、ブラウザE2EとCIの安定性を評価する。
+          修正工程を実行した場合は、修正箇所と前回指摘への対応を確認する。必須指摘が残る場合は確認待ちの理由を示す。
+        input_reports:
+          - from_step: front-policy-analyze
+            reports:
+              - front-policy-analyze.md
+          - from_step: front-policy-agree
+            reports:
+              - front-policy-agree.md
+            optional_if_unrun: true
+          - from_step: front-policy-implement
+            reports:
+              - front-policy-implement.md
+          - from_step: front-policy-repair
+            reports:
+              - front-policy-repair.md
+            optional_if_unrun: true
+          - from_step: front-policy-post-reviews
+            reports:
+              - front-policy-post-qa-review.md
+            previous_only: true
+        output_contracts:
+          report:
+            - name: front-policy-post-qa-review.md
+              format: front-policy-qa-review
+        rules:
+          - condition: レビュー実施不能または対象外の判断・変更が必要
+          - condition: 修正後も修正必須の指摘が残る
+          - condition: 修正必須の指摘がある
+          - condition: 修正必須の指摘がない、または対象外
+    rules:
+      - condition: any("レビュー実施不能または対象外の判断・変更が必要")
+        next: front-policy-blocked
+      - condition: any("修正後も修正必須の指摘が残る")
+        next: front-policy-blocked
+      - condition: any("修正必須の指摘がある")
+        next: front-policy-repair
+      - condition: all("修正必須の指摘がない、または対象外")
+        next: front-policy-docs-check
+      - condition: when(true)
+        next: front-policy-blocked
+  - name: front-policy-repair
+    persona: frontend-engineer
+    edit: true
+    required_permission_mode: edit
+    policy:
+      - repository-rules
+      - front-design-policy-scope
+      - frontend-rules
+      - frontend-guidelines
+      - frontend-quality
+    instruction: |
+      前回の修正レポートがある場合は編集せず、残る指摘を確認待ちとする。
+      初回は実装後レビューの必須指摘を、確定済みの方針の範囲で修正する。
+      合意済みの方針を変える必要がある場合や対象外の判断が必要な場合は確認待ちとする。
+      変更内容に応じて影響する追加検証を再実行する。
+      修正で追加されたUI、テスト、アーキテクチャ・セキュリティ境界への影響も記録する。
+    input_reports:
+      - from_step: front-policy-implement
+        reports:
+          - front-policy-implement.md
+      - from_step: front-policy-post-reviews
+        reports:
+          - front-policy-post-ui-review.md
+          - front-policy-post-bff-review.md
+          - front-policy-post-security-review.md
+          - front-policy-post-qa-review.md
+      - from_step: front-policy-repair
+        reports:
+          - front-policy-repair.md
+        previous_only: true
+    output_contracts:
+      report:
+        - name: front-policy-repair.md
+          format: front-policy-repair
+    rules:
+      - condition: 初回の修正で必須指摘へ対応し影響する追加検証が通過した
+        next: front-policy-recheck
+      - condition: 修正できない指摘が残る、またはすでに修正を一度実施した
+        next: front-policy-blocked
+  - name: front-policy-recheck
+    kind: system
+    system_inputs:
+      - type: command
+        as: result
+        command: npm --prefix frontend run check
+        timeout_ms: 1800000
+    rules:
+      - condition: when(context.front-policy-recheck.result.exit_code == 0)
+        next: front-policy-post-reviews
+      - condition: when(true)
+        next: front-policy-blocked
+  - name: front-policy-docs-check
+    kind: system
+    system_inputs:
+      - type: command
+        as: result
+        command: python3 scripts/check-docs.py
+        timeout_ms: 60000
+    rules:
+      - condition: when(context.front-policy-docs-check.result.exit_code == 0)
+        next: front-policy-finalize
+      - condition: when(true)
+        next: front-policy-blocked
+  - name: front-policy-finalize
+    persona: frontend-engineer
+    edit: true
+    required_permission_mode: edit
+    policy:
+      - repository-rules
+      - front-design-policy-scope
+      - todo-tracking
+      - frontend-rules
+      - frontend-guidelines
+      - frontend-quality
+    instruction: |
+      確定文書と適用結果を照合する。必要なレビューと検証の通過、指摘への対応と省略理由、適用箇所がない場合の根拠が揃っているか確認する。
+      残る事項は既存TODOと照合し、該当するTODOがなければテンプレートに従い Status: Proposed で起票する。
+      文書を変更した場合は文書チェックを実行する。
+      自分で変更した内容だけをステージする。依頼者の差分と既存のステージ状態を保持し、git status --short で確認する。
+    input_reports:
+      - from_step: front-policy-analyze
+        reports:
+          - front-policy-analyze.md
+        optional_if_unrun: true
+      - from_step: front-policy-reviews
+        reports:
+          - front-policy-ui-review.md
+          - front-policy-bff-review.md
+          - front-policy-security-review.md
+          - front-policy-qa-review.md
+        optional_if_unrun: true
+      - from_step: front-policy-implementation-route
+        reports:
+          - front-policy-implementation-route.md
+        optional_if_unrun: true
+      - from_step: front-policy-agree
+        reports:
+          - front-policy-agree.md
+        optional_if_unrun: true
+      - from_step: front-policy-implement
+        reports:
+          - front-policy-implement.md
+        optional_if_unrun: true
+      - from_step: front-policy-post-reviews
+        reports:
+          - front-policy-post-ui-review.md
+          - front-policy-post-bff-review.md
+          - front-policy-post-security-review.md
+          - front-policy-post-qa-review.md
+        optional_if_unrun: true
+      - from_step: front-policy-repair
+        reports:
+          - front-policy-repair.md
+        optional_if_unrun: true
+    output_contracts:
+      report:
+        - name: front-policy-finalize.md
+          format: front-policy-finalize
+    rules:
+      - condition: 完成条件をすべて満たした
+        next: COMPLETE
+      - condition: 完成条件を満たせない
+        next: ABORT
+  - name: front-policy-blocked
+    persona: frontend-engineer
+    edit: true
+    required_permission_mode: edit
+    policy:
+      - repository-rules
+      - front-design-policy-scope
+      - todo-tracking
+      - frontend-rules
+      - frontend-guidelines
+      - frontend-quality
+    instruction: |
+      作業を妨げる事項と影響を確定する。検証から遷移した場合は直前の工程と検証ログを確認する。
+      残る事項は既存TODOと照合し、該当するTODOがなければテンプレートに従い Status: Proposed で起票する。
+      文書を変更した場合は文書チェックを実行する。
+      自分で変更した内容だけをステージする。依頼者の差分と既存のステージ状態を保持し、git status --short で確認する。
+    input_reports:
+      - from_step: front-policy-analyze
+        reports:
+          - front-policy-analyze.md
+        optional_if_unrun: true
+      - from_step: front-policy-reviews
+        reports:
+          - front-policy-ui-review.md
+          - front-policy-bff-review.md
+          - front-policy-security-review.md
+          - front-policy-qa-review.md
+        optional_if_unrun: true
+      - from_step: front-policy-implementation-route
+        reports:
+          - front-policy-implementation-route.md
+        optional_if_unrun: true
+      - from_step: front-policy-agree
+        reports:
+          - front-policy-agree.md
+        optional_if_unrun: true
+      - from_step: front-policy-implement
+        reports:
+          - front-policy-implement.md
+        optional_if_unrun: true
+      - from_step: front-policy-post-reviews
+        reports:
+          - front-policy-post-ui-review.md
+          - front-policy-post-bff-review.md
+          - front-policy-post-security-review.md
+          - front-policy-post-qa-review.md
+        optional_if_unrun: true
+      - from_step: front-policy-repair
+        reports:
+          - front-policy-repair.md
+        optional_if_unrun: true
+    output_contracts:
+      report:
+        - name: front-policy-finalize.md
+          format: front-policy-finalize
+    rules:
+      - condition: when(true)
+        next: ABORT
