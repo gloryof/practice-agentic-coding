@@ -7,9 +7,16 @@ provider_profiles:
       domain-test-patterns: readonly
       user-story-server-review: readonly
       user-story-security-review: readonly
+      adaptor-analyze: readonly
+      adaptor-server-review: readonly
+      adaptor-dba-review: readonly
+      adaptor-security-review: readonly
+      adaptor-test-patterns: readonly
 
 concurrency: 1
 workflow_command_gates:
+  custom_scripts: true
+workflow_system_commands:
   custom_scripts: true
 
 auto_requeue_max_attempts: 0

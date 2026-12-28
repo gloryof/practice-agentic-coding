@@ -1,0 +1,433 @@
+name: adaptor-implementation
+description: 確定仕様に基づいてWeb・Infraアダプターと既存層への接続を設計・レビュー・実装する。
+max_steps: 10
+initial_step: adaptor-analyze
+policies:
+  repository-rules: ../../AGENTS.md
+  todo-tracking: ../../task/todo/README.md
+  domain-exploration: ../../product/domain-context/README.md
+  api-rules: ../../api/AGENTS.md
+  backend: ../../api/docs/backend-guidelines.md
+  api-architecture: ../../api/docs/architecture.md
+  api-operational-guidelines: ../../api/docs/operational-nonfunctional-guidelines.md
+  operational-baseline: ../../product/operational-nonfunctional-baseline.md
+  adaptor-scope: ../../.takt/workflows/adaptor-implementation/scope.md
+knowledge:
+  adaptor-server-review-checklist: ../../.takt/workflows/adaptor-implementation/adaptor-server-review/review-checklist.md
+  adaptor-dba-review-checklist: ../../.takt/workflows/adaptor-implementation/adaptor-dba-review/review-checklist.md
+  adaptor-security-review-checklist: ../../.takt/workflows/adaptor-implementation/adaptor-security-review/review-checklist.md
+report_formats:
+  adaptor-analyze: ./adaptor-implementation/adaptor-analyze/output-contracts.md
+  adaptor-design: ./adaptor-implementation/adaptor-design/output-contracts.md
+  adaptor-server-review: ./adaptor-implementation/adaptor-server-review/output-contracts.md
+  adaptor-dba-review: ./adaptor-implementation/adaptor-dba-review/output-contracts.md
+  adaptor-security-review: ./adaptor-implementation/adaptor-security-review/output-contracts.md
+  adaptor-revise: ./adaptor-implementation/adaptor-revise/output-contracts.md
+  adaptor-test-patterns: ./adaptor-implementation/adaptor-test-patterns/output-contracts.md
+  adaptor-implement: ./adaptor-implementation/adaptor-implement/output-contracts.md
+  adaptor-finalize: ./adaptor-implementation/adaptor-finalize/output-contracts.md
+steps:
+  - name: adaptor-analyze
+    persona: backend-engineer
+    edit: false
+    required_permission_mode: readonly
+    policy:
+      - repository-rules
+      - adaptor-scope
+      - todo-tracking
+      - domain-exploration
+      - api-rules
+      - backend
+    instruction: |
+      依頼のユーザーストーリーまたは機能変更を入力とし、詳細調査前に関連するactive TODOを確認する。
+      確定仕様、接続対象の既存インターフェース、コードとDB定義から変更の影響を調べる。
+      Command／Queryの分類と、DB・セキュリティレビューの要否を判定する。
+    output_contracts:
+      report:
+        - name: adaptor-analyze.md
+          format: adaptor-analyze
+    rules:
+      - condition: 確定仕様と既存インターフェースに基づく分析を完了した
+        next: adaptor-design
+      - condition: 入力不足、仕様の未確定、対象外の変更などで分析を完了できない
+        next: adaptor-blocked
+  - name: adaptor-design
+    persona: backend-engineer
+    edit: true
+    required_permission_mode: edit
+    policy:
+      - repository-rules
+      - adaptor-scope
+      - domain-exploration
+      - api-rules
+      - backend
+      - api-architecture
+      - api-operational-guidelines
+      - operational-baseline
+    instruction: |
+      確定仕様と分析結果に基づきAPI契約、DB、アダプターの責務と接続を設計する。
+      変更不要な設計は参照として残し、更新条件を満たす技術文書を更新する。
+      設計で判明した影響を含め、DB・セキュリティレビューの要否を再判定する。
+    input_reports:
+      - from_step: adaptor-analyze
+        reports:
+          - adaptor-analyze.md
+    output_contracts:
+      report:
+        - name: adaptor-design.md
+          format: adaptor-design
+    rules:
+      - condition: 専門レビューに必要な設計と資料が揃った
+        next: adaptor-reviews
+      - condition: 入力不足、未確定事項、対象外の変更などで設計を確定できない
+        next: adaptor-blocked
+  - name: adaptor-reviews
+    concurrency: 3
+    parallel:
+      - name: adaptor-server-review
+        persona: server-architecture-reviewer
+        edit: false
+        required_permission_mode: readonly
+        policy:
+          - repository-rules
+          - adaptor-scope
+          - domain-exploration
+          - api-rules
+          - backend
+          - api-architecture
+          - api-operational-guidelines
+          - operational-baseline
+        knowledge:
+          - adaptor-server-review-checklist
+        instruction: |
+          仕様・API規約との整合、責務・依存方向、データフロー、運用性、可観測性、コストを評価する。
+        input_reports:
+          - from_step: adaptor-analyze
+            reports:
+              - adaptor-analyze.md
+          - from_step: adaptor-design
+            reports:
+              - adaptor-design.md
+        output_contracts:
+          report:
+            - name: adaptor-server-review.md
+              format: adaptor-server-review
+        rules:
+          - condition: 実施不能
+          - condition: 修正必須の指摘あり
+          - condition: 修正必須の指摘なし
+      - name: adaptor-dba-review
+        persona: dba-reviewer
+        edit: false
+        required_permission_mode: readonly
+        policy:
+          - repository-rules
+          - adaptor-scope
+          - domain-exploration
+          - api-rules
+          - backend
+          - api-architecture
+          - api-operational-guidelines
+          - operational-baseline
+        knowledge:
+          - adaptor-dba-review-checklist
+        instruction: |
+          DB変更がない場合はレビュー対象外とする。DB変更時は、整合性、性能、移行と復旧の安全性を評価する。
+        input_reports:
+          - from_step: adaptor-analyze
+            reports:
+              - adaptor-analyze.md
+          - from_step: adaptor-design
+            reports:
+              - adaptor-design.md
+        output_contracts:
+          report:
+            - name: adaptor-dba-review.md
+              format: adaptor-dba-review
+        rules:
+          - condition: 実施不能
+          - condition: 修正必須の指摘あり
+          - condition: 修正必須の指摘なし
+      - name: adaptor-security-review
+        persona: security-engineer-reviewer
+        edit: false
+        required_permission_mode: readonly
+        policy:
+          - repository-rules
+          - adaptor-scope
+          - domain-exploration
+          - api-rules
+          - backend
+          - api-architecture
+          - api-operational-guidelines
+          - operational-baseline
+        knowledge:
+          - adaptor-security-review-checklist
+        instruction: |
+          設計にセキュリティへの影響がない場合はレビュー対象外とする。影響がある場合は信頼境界、認証・認可、秘密情報、入力境界、データ保護を評価する。
+        input_reports:
+          - from_step: adaptor-analyze
+            reports:
+              - adaptor-analyze.md
+          - from_step: adaptor-design
+            reports:
+              - adaptor-design.md
+        output_contracts:
+          report:
+            - name: adaptor-security-review.md
+              format: adaptor-security-review
+        rules:
+          - condition: 実施不能
+          - condition: 修正必須の指摘あり
+          - condition: 修正必須の指摘なし
+    rules:
+      - condition: any("実施不能")
+        next: adaptor-blocked
+      - condition: any("修正必須の指摘あり")
+        next: adaptor-revise
+      - condition: all("修正必須の指摘なし")
+        next: adaptor-test-patterns
+      - condition: when(true)
+        next: adaptor-blocked
+  - name: adaptor-revise
+    persona: backend-engineer
+    edit: true
+    required_permission_mode: edit
+    policy:
+      - repository-rules
+      - adaptor-scope
+      - domain-exploration
+      - api-rules
+      - backend
+      - api-architecture
+      - api-operational-guidelines
+      - operational-baseline
+    instruction: |
+      修正必須の指摘を設計と関連文書へ反映する。
+      解消できない指摘や対象外の変更が必要な事項は確認待ちとする。
+    input_reports:
+      - from_step: adaptor-design
+        reports:
+          - adaptor-design.md
+      - from_step: adaptor-reviews
+        reports:
+          - adaptor-server-review.md
+          - adaptor-dba-review.md
+          - adaptor-security-review.md
+    output_contracts:
+      report:
+        - name: adaptor-revise.md
+          format: adaptor-revise
+    rules:
+      - condition: 修正必須の指摘をすべて解消した
+        next: adaptor-test-patterns
+      - condition: 修正必須の指摘を解消できない、または人間の判断が必要
+        next: adaptor-blocked
+  - name: adaptor-test-patterns
+    persona: qa-test-reviewer
+    edit: false
+    required_permission_mode: readonly
+    policy:
+      - repository-rules
+      - adaptor-scope
+    instruction: |
+      修正工程を実行した場合は修正後の設計を使う。
+      入力が直接示す仕様、受け入れ条件、設計から、API契約、入力検証、認証・認可、変換・委譲、永続化、DB変更、技術障害、主要接続フローを検討する。
+      共通規則が要求する参照を除き、リンクの追加探索や既存実装の追加調査を行わない。
+    input_reports:
+      - from_step: adaptor-design
+        reports:
+          - adaptor-design.md
+      - from_step: adaptor-revise
+        reports:
+          - adaptor-revise.md
+        optional_if_unrun: true
+    output_contracts:
+      report:
+        - name: adaptor-test-patterns.md
+          format: adaptor-test-patterns
+    rules:
+      - condition: 確定仕様と設計からテストパターンを提案できた
+        next: adaptor-implement
+      - condition: 仕様や設計の不足、矛盾、未確定事項で提案を完了できない
+        next: adaptor-blocked
+  - name: adaptor-implement
+    persona: backend-engineer
+    edit: true
+    required_permission_mode: edit
+    policy:
+      - repository-rules
+      - adaptor-scope
+      - domain-exploration
+      - api-rules
+      - backend
+      - api-architecture
+      - api-operational-guidelines
+      - operational-baseline
+    instruction: |
+      修正工程を実行した場合は修正後の設計を使い、既存コード・テストを確認してWeb・Infra、DBマイグレーション、DI・設定、関連するテストと技術文書を更新する。
+      QA提案とAPIテスト方針を踏まえて、HTTP契約、変換・委譲、DAOの永続化契約、マイグレーションの適用と整合性を変更に応じて検証する。
+      主要HTTPフローに影響する場合は、run-api-e2e に従ってAPIを起動し、外部起動済みAPIに対するE2Eを実行する。適用できる既存テストを再利用する。
+      UnitTest変更時のQAレビューなど必須レビューと、実装中に判明したDB・セキュリティの追加レビューを行う。
+      レビューによる修正後は影響する検証を再実行し、技術文書と実装の整合性を確認する。
+    input_reports:
+      - from_step: adaptor-analyze
+        reports:
+          - adaptor-analyze.md
+      - from_step: adaptor-design
+        reports:
+          - adaptor-design.md
+      - from_step: adaptor-revise
+        reports:
+          - adaptor-revise.md
+        optional_if_unrun: true
+      - from_step: adaptor-reviews
+        reports:
+          - adaptor-server-review.md
+          - adaptor-dba-review.md
+          - adaptor-security-review.md
+      - from_step: adaptor-test-patterns
+        reports:
+          - adaptor-test-patterns.md
+    output_contracts:
+      report:
+        - name: adaptor-implement.md
+          format: adaptor-implement
+    rules:
+      - condition: 実装、必要なテスト、必須レビューが完了した
+        next: adaptor-format
+      - condition: 仕様・設計の問題、対象外の変更、実施不能、検証失敗などで実装工程を完了できない
+        next: adaptor-blocked
+  - name: adaptor-format
+    kind: system
+    system_inputs:
+      - type: command
+        as: result
+        command: ./api/gradlew -p api ktlintFormat --console=plain
+        timeout_ms: 1800000
+    rules:
+      - condition: when(context.adaptor-format.result.exit_code == 0)
+        next: adaptor-api-check
+      - condition: when(true)
+        next: adaptor-blocked
+  - name: adaptor-api-check
+    kind: system
+    system_inputs:
+      - type: command
+        as: result
+        command: ./api/scripts/run-api-check.sh
+        timeout_ms: 1800000
+    rules:
+      - condition: when(context.adaptor-api-check.result.exit_code == 0)
+        next: adaptor-docs-check
+      - condition: when(true)
+        next: adaptor-blocked
+  - name: adaptor-docs-check
+    kind: system
+    system_inputs:
+      - type: command
+        as: result
+        command: python3 scripts/check-docs.py
+        timeout_ms: 60000
+    rules:
+      - condition: when(context.adaptor-docs-check.result.exit_code == 0)
+        next: adaptor-finalize
+      - condition: when(true)
+        next: adaptor-blocked
+  - name: adaptor-finalize
+    persona: backend-engineer
+    edit: true
+    required_permission_mode: edit
+    policy:
+      - repository-rules
+      - adaptor-scope
+      - todo-tracking
+    instruction: |
+      整形・API・文書チェックの通過と実装レポートから完成条件の充足を判定する。
+      残る指摘と対象外の後続作業を既存TODOと照合し、該当するTODOがなければテンプレートに従い起票する。
+      文書を変更した場合は python3 scripts/check-docs.py を実行する。
+      今回の依頼で変更したファイルだけをステージし、git status --short で確認する。
+    input_reports:
+      - from_step: adaptor-analyze
+        reports:
+          - adaptor-analyze.md
+        optional_if_unrun: true
+      - from_step: adaptor-design
+        reports:
+          - adaptor-design.md
+        optional_if_unrun: true
+      - from_step: adaptor-revise
+        reports:
+          - adaptor-revise.md
+        optional_if_unrun: true
+      - from_step: adaptor-test-patterns
+        reports:
+          - adaptor-test-patterns.md
+        optional_if_unrun: true
+      - from_step: adaptor-implement
+        reports:
+          - adaptor-implement.md
+        optional_if_unrun: true
+      - from_step: adaptor-reviews
+        reports:
+          - adaptor-server-review.md
+          - adaptor-dba-review.md
+          - adaptor-security-review.md
+        optional_if_unrun: true
+    output_contracts:
+      report:
+        - name: adaptor-finalize.md
+          format: adaptor-finalize
+    rules:
+      - condition: 完成条件をすべて満たした
+        next: COMPLETE
+      - condition: 完成条件を満たせず未完了・確認待ちとなった
+        next: ABORT
+  - name: adaptor-blocked
+    persona: backend-engineer
+    edit: true
+    required_permission_mode: edit
+    policy:
+      - repository-rules
+      - adaptor-scope
+      - todo-tracking
+    instruction: |
+      確認待ちとなった根拠をまとめ、その判断に依存する作業を停止する。
+      整形・API・文書チェックから遷移した場合は、直前の工程名と検証ログから失敗内容を記録する。
+      残る指摘と対象外の後続作業を既存TODOと照合し、該当するTODOがなければテンプレートに従い起票する。
+      文書を変更した場合は python3 scripts/check-docs.py を実行する。
+      今回の依頼で変更したファイルだけをステージし、git status --short で確認する。
+    input_reports:
+      - from_step: adaptor-analyze
+        reports:
+          - adaptor-analyze.md
+        optional_if_unrun: true
+      - from_step: adaptor-design
+        reports:
+          - adaptor-design.md
+        optional_if_unrun: true
+      - from_step: adaptor-revise
+        reports:
+          - adaptor-revise.md
+        optional_if_unrun: true
+      - from_step: adaptor-test-patterns
+        reports:
+          - adaptor-test-patterns.md
+        optional_if_unrun: true
+      - from_step: adaptor-implement
+        reports:
+          - adaptor-implement.md
+        optional_if_unrun: true
+      - from_step: adaptor-reviews
+        reports:
+          - adaptor-server-review.md
+          - adaptor-dba-review.md
+          - adaptor-security-review.md
+        optional_if_unrun: true
+    output_contracts:
+      report:
+        - name: adaptor-finalize.md
+          format: adaptor-finalize
+    rules:
+      - condition: when(true)
+        next: ABORT
