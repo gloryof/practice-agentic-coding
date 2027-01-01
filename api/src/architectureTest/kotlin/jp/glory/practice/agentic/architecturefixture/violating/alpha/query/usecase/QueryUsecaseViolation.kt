@@ -5,3 +5,5 @@ import jp.glory.practice.agentic.architecturefixture.violating.alpha.query.infra
 class QueryUsecaseViolation(
     val target: QueryInfraTarget,
 )
+
+class QueryUsecaseRow

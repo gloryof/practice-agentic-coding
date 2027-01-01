@@ -5,3 +5,5 @@ import jp.glory.practice.agentic.architecturefixture.compliant.alpha.query.useca
 class CompliantQueryInfra(
     val usecase: CompliantQueryUsecase,
 )
+
+class CompliantQueryRow

@@ -32,6 +32,7 @@ class ArchitectureRulesTest {
                     "ARCH-QRY-WEB" to ("QueryWebViolation" to "QueryInfraTarget"),
                     "ARCH-QRY-INFRA" to ("QueryInfraViolation" to "QueryWebTarget"),
                     "ARCH-CMD-CONTEXT" to ("CommandUsecaseViolation" to "OtherContextDomainTarget"),
+                    "ARCH-USECASE-TYPE-NAMING" to ("QueryUsecaseRow" to "CommandUsecaseRecord"),
                     "ARCH-DOMAIN-PLACEMENT" to ("MisplacedDomainClass" to "MisplacedDomainClass"),
                 )
 

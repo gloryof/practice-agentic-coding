@@ -11,6 +11,12 @@
 - `MUST` 情報参照のみで業務上の記録・更新を含まない処理はクエリに分類する。
 - `MUST NOT` ログ記録のみをコマンド/クエリの判定条件に使う。
 
+## Usecaseの型名
+
+- `MUST` CommandとQueryのUsecaseでは、型の役割を表す名前を使い、型名の末尾に `Row` や `Record` を用いない。
+- `SHOULD` 1件を表す結果型には単数形を使う（例: `OwnReservationResult`）。  
+  複数件は `List<OwnReservationResult>` で表せる。
+
 ## 詳細規約
 - [コマンド](architecture/command.md)
 - [クエリ](architecture/query.md)

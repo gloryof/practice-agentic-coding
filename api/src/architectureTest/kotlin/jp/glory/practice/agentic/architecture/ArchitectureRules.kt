@@ -57,6 +57,7 @@ class ArchitectureRules(
             ),
             commandContextRule(),
             domainPlacementRule(),
+            usecaseTypeNamingRule(),
         )
 
     private fun layerRule(
@@ -148,6 +149,22 @@ class ArchitectureRules(
                     "$basePackage..command.domain.repository..",
                 ).allowEmptyShould(true)
                 .`as`("$id: Domainクラスを定義済み分類へ配置する")
+
+        return NamedRule(id, rule)
+    }
+
+    private fun usecaseTypeNamingRule(): NamedRule {
+        val id = "ARCH-USECASE-TYPE-NAMING"
+        val rule =
+            classes()
+                .that()
+                .resideInAnyPackage("$basePackage..command.usecase..", "$basePackage..query.usecase..")
+                .should()
+                .haveSimpleNameNotEndingWith("Row")
+                .andShould()
+                .haveSimpleNameNotEndingWith("Record")
+                .allowEmptyShould(true)
+                .`as`("$id: Usecaseの型名はRowまたはRecordで終えない")
 
         return NamedRule(id, rule)
     }

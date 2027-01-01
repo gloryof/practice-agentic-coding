@@ -18,8 +18,7 @@ class AccessTokenAuthenticator(
     private fun resolveSession(authorizationHeader: String?): AccessTokenSession? {
         val token = extractBearerToken(authorizationHeader) ?: return null
         val session = store.find(token) ?: return null
-        val now = clock.instant()
-        if (!session.expiresAt.isAfter(now)) {
+        if (session.isExpiredAt(clock.instant())) {
             store.remove(token)
             return null
         }

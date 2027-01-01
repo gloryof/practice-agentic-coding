@@ -33,14 +33,15 @@ for file in "${files[@]}"; do
   fi
 done
 
-if ! command -v rg >/dev/null 2>&1; then
-  echo "ERROR: ripgrep (rg) is required." >&2
-  exit 2
+if command -v rg >/dev/null 2>&1; then
+  matcher=(rg -n --pcre2)
+else
+  matcher=(grep -aHnE)
 fi
 
 pattern='(/Users/[A-Za-z0-9_-][^[:space:]`"]*|/home/[A-Za-z0-9_-][^[:space:]`"]*|file:///[A-Za-z0-9]|[A-Za-z]:\\Users\\[A-Za-z0-9_-][^[:space:]`"]*)'
 
-if matches=$(rg -n --pcre2 "$pattern" -- "${files[@]}"); then
+if matches=$("${matcher[@]}" "$pattern" -- "${files[@]}"); then
   echo "ERROR: Found machine-local absolute paths in Markdown files:" >&2
   printf '%s\n' "$matches" >&2
   exit 1

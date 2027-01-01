@@ -9,3 +9,5 @@ class CommandUsecaseViolation(
     val webTarget: CommandWebTarget,
     val contextTarget: OtherContextDomainTarget,
 )
+
+class CommandUsecaseRecord
