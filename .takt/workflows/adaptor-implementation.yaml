@@ -1,7 +1,7 @@
 name: adaptor-implementation
 description: 確定仕様に基づいてWeb・Infraアダプターと既存層への接続を設計・レビュー・実装する。
-max_steps: 10
-initial_step: adaptor-analyze
+max_steps: 12
+initial_step: adaptor-preflight
 workflow_config:
   runtime:
     prepare: [gradle]
@@ -30,6 +30,22 @@ report_formats:
   adaptor-implement: ./adaptor-implementation/adaptor-implement/output-contracts.md
   adaptor-finalize: ./adaptor-implementation/adaptor-finalize/output-contracts.md
 steps:
+  - name: adaptor-preflight
+    kind: system
+    system_inputs:
+      - type: command
+        as: docker
+        command: docker info --format '{{.ServerVersion}}'
+        timeout_ms: 60000
+      - type: command
+        as: gradle
+        command: ./api/gradlew -p api help --console=plain
+        timeout_ms: 300000
+    rules:
+      - condition: when(context.adaptor-preflight.docker.exit_code == 0 && context.adaptor-preflight.gradle.exit_code == 0)
+        next: adaptor-analyze
+      - condition: when(true)
+        next: adaptor-blocked
   - name: adaptor-analyze
     persona: backend-engineer
     edit: false
@@ -269,10 +285,10 @@ steps:
       - operational-baseline
     instruction: |
       修正工程を実行した場合は修正後の設計を使い、既存コード・テストを確認してWeb・Infra、DBマイグレーション、DI・設定、関連するテストと技術文書を更新する。
-      QA提案とAPIテスト方針を踏まえて、HTTP契約、変換・委譲、DAOの永続化契約、マイグレーションの適用と整合性を変更に応じて検証する。
-      主要HTTPフローに影響する場合は、run-api-e2e に従ってAPIを起動し、外部起動済みAPIに対するE2Eを実行する。適用できる既存テストを再利用する。
+      QA提案とAPIテスト方針を踏まえて、HTTP契約、変換・委譲、DAOの永続化契約、マイグレーションの適用と整合性を確認するテストを実装する。適用できる既存テストを再利用する。
+      主要HTTPフローへの影響を判定し、HTTP E2Eの適用要否を記録する。GradleとDockerを使う必須検証は後続のコマンド工程で実行する。
       UnitTest変更時のQAレビューなど必須レビューと、実装中に判明したDB・セキュリティの追加レビューを行う。
-      レビューによる修正後は影響する検証を再実行し、技術文書と実装の整合性を確認する。
+      レビューによる修正を反映し、技術文書と実装の整合性を確認する。
     input_reports:
       - from_step: adaptor-analyze
         reports:
@@ -297,9 +313,23 @@ steps:
         - name: adaptor-implement.md
           format: adaptor-implement
     rules:
-      - condition: 実装、必要なテスト、必須レビューが完了した
+      - condition: 実装、必要なテストの追加、必須レビューが完了し、主要HTTPフローへの影響がある
+        next: adaptor-http-e2e
+      - condition: 実装、必要なテストの追加、必須レビューが完了し、主要HTTPフローへの影響がない
         next: adaptor-format
-      - condition: 仕様・設計の問題、対象外の変更、実施不能、検証失敗などで実装工程を完了できない
+      - condition: 仕様・設計の問題、対象外の変更、レビュー実施不能などで実装工程を完了できない
+        next: adaptor-blocked
+  - name: adaptor-http-e2e
+    kind: system
+    system_inputs:
+      - type: command
+        as: result
+        command: ./scripts/run-gate-with-log.sh api e2e -- bash scripts/internal/run-isolated-api-e2e.sh
+        timeout_ms: 1800000
+    rules:
+      - condition: when(context.adaptor-http-e2e.result.exit_code == 0)
+        next: adaptor-format
+      - condition: when(true)
         next: adaptor-blocked
   - name: adaptor-format
     kind: system
@@ -346,7 +376,7 @@ steps:
       - adaptor-scope
       - todo-tracking
     instruction: |
-      整形・API・文書チェックの通過と実装レポートから完成条件の充足を判定する。
+      整形・API・文書チェックの通過、適用したHTTP E2Eの結果、実装レポートから完成条件の充足を判定する。
       残る指摘と対象外の後続作業を既存TODOと照合し、該当するTODOがなければテンプレートに従い起票する。
       文書を変更した場合は python3 scripts/check-docs.py を実行する。
       今回の依頼で変更したファイルだけをステージし、git status --short で確認する。
@@ -396,7 +426,7 @@ steps:
       - todo-tracking
     instruction: |
       確認待ちとなった根拠をまとめ、その判断に依存する作業を停止する。
-      整形・API・文書チェックから遷移した場合は、直前の工程名と検証ログから失敗内容を記録する。
+      実行環境の事前確認、HTTP E2E、整形、API・文書チェックから遷移した場合は、直前の工程名とコマンド出力または検証ログから失敗内容を記録する。
       残る指摘と対象外の後続作業を既存TODOと照合し、該当するTODOがなければテンプレートに従い起票する。
       文書を変更した場合は python3 scripts/check-docs.py を実行する。
       今回の依頼で変更したファイルだけをステージし、git status --short で確認する。
