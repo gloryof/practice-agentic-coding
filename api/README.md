@@ -26,24 +26,32 @@ APIを停止する場合は起動中のターミナルで`Ctrl-C`を入力する
 ./.codex/skills/run-api-e2e/scripts/run.sh stop
 ```
 
-## 方針
-- Rancher Desktop 利用時は Docker ソケットを `/var/run/docker.sock` に揃える。
-- Testcontainers は標準の Unix ソケット検出を利用する。
+## macOS で Rancher Desktop を使う場合
 
-## 事前条件
-- Docker CLI が利用可能であること。
-- Rancher Desktop 利用時は、`docker context ls` で `rancher-desktop` が有効であること。
+Docker CLI を利用できる状態にし、Rancher Desktop のコンテナエンジンを `moby`、仮想マシンの種類を `VZ` に設定する。  
+Rancher Desktop の起動後に `rdctl info --field ip-address` を実行し、VM の IP アドレスが表示されることを確認する。  
+IP アドレスを取得できない場合は、Rancher Desktop で VM の稼働状態を確認し、起動が完了してから再実行する。
 
-## ソケット設定（symlink）
-- Rancher Desktop のソケットを Docker 標準パスへ symlink する。
-```bash
-sudo ln -s "$HOME/.rd/docker.sock" /var/run/docker.sock
+ターミナルから API テストを実行する場合は、[Rancher Desktop の公式手順](https://docs.rancherdesktop.io/how-to-guides/using-testcontainers/)に沿って `~/.zshrc` に次を追加する。
+
+```zsh
+export DOCKER_HOST="unix://$HOME/.rd/docker.sock"
+export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
+export TESTCONTAINERS_HOST_OVERRIDE="$(rdctl info --field ip-address)"
 ```
-- 確認:
+
+新しいターミナルで `docker --host "$DOCKER_HOST" version` を実行し、サーバーのバージョンが表示されることを確認する。
+
+### TAKT から API を検査する場合
+
+TAKT 0.83.0 の検査コマンドには、起動元のシェルで設定した上記の環境変数が渡らない。  
+TAKT の API 検査では標準の Docker ソケットを利用するため、TAKT を起動する環境で次を実行し、サーバーのバージョンが表示されることを確認する。
+
 ```bash
-ls -l /var/run/docker.sock
-docker version
+docker --host unix:///var/run/docker.sock version
 ```
+
+標準ソケットが存在しない場合は、Rancher Desktop の [Administrative Access](https://docs.rancherdesktop.io/ui/preferences/application/general/#administrative-access) を有効にすると、Rancher Desktop が標準パスにソケットを用意する。
 
 ## 実行例
 - リポジトリルートからAPI全体を検証:
@@ -60,5 +68,5 @@ docker version
 `ktlintFormat`、`bootRun`、Flywayなど、他のGradleタスクは従来どおり目的に応じて直接実行する。
 
 ## トラブルシュート
-- `Could not find a valid Docker environment` が表示された場合は、`/var/run/docker.sock` の symlink を再確認する。
+- `Could not find a valid Docker environment` が表示された場合は、実行経路に対応する上記の `docker --host … version` でソケットへの接続を確認する。
 - `~/.testcontainers.properties` に `docker.host=...` が残っている場合は削除する。

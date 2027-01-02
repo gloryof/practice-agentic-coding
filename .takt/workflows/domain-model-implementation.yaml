@@ -2,6 +2,9 @@ name: domain-model-implementation
 description: ドメイン仕様とユースケース仕様を策定し、POレビューとQAのテストパターン提案を経て対象レイヤを実装する。
 max_steps: 8
 initial_step: domain-analyze
+workflow_config:
+  runtime:
+    prepare: [gradle]
 policies:
   repository-rules: ../../AGENTS.md
   domain-exploration: ../../product/domain-context/README.md

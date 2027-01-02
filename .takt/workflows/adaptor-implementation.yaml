@@ -2,6 +2,9 @@ name: adaptor-implementation
 description: 確定仕様に基づいてWeb・Infraアダプターと既存層への接続を設計・レビュー・実装する。
 max_steps: 10
 initial_step: adaptor-analyze
+workflow_config:
+  runtime:
+    prepare: [gradle]
 policies:
   repository-rules: ../../AGENTS.md
   todo-tracking: ../../task/todo/README.md

@@ -2,6 +2,9 @@ name: front-implementation
 description: 確定仕様に沿って図書館利用者向け画面とNext.js BFFを設計・実装・検証する。
 max_steps: 15
 initial_step: front-impl-analyze
+workflow_config:
+  runtime:
+    prepare: [node]
 policies:
   repository-rules: ../../AGENTS.md
   todo-tracking: ../../task/todo/README.md

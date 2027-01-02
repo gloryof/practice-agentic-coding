@@ -5,8 +5,9 @@ TAKT の検査環境で統合テストを実行できる状態にする。
 
 ## ステータス
 
-- Status: Proposed
+- Status: Done
 - Updated: 2027-01-01 - 起票
+- Updated: 2027-01-02 - TAKT の API 検査で PostgreSQL を使う DAO 統合テストの成功を確認
 
 ## 背景
 
@@ -24,5 +25,10 @@ Rancher Desktop のソケットは存在したが、作業環境からの接続�
 
 ## 実装方法案
 
-- [API の環境設定](../../api/README.md)に沿って、検査プロセスから標準の Docker ソケットを参照できるようにする。
+- [API の環境設定](../../../api/README.md)に沿って、検査プロセスから標準の Docker ソケットを参照できるようにする。
 - TAKT の実行環境に Docker ソケットへの接続権限を設定し、API 検査を再実行する。
+
+## 検証結果
+
+TAKT の `api-check-smoke` が `api-check` を自動起動し、終了コード `0` を記録した。  
+今回の Gradle 実行で `:test` が実行され、PostgreSQL を使う `ReservationDaoTest` の5件がすべて成功した。

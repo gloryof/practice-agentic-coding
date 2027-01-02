@@ -2,6 +2,9 @@ name: front-design-policy-change
 description: 依頼者が変更したフロントエンド設計方針をレビューし、確定した方針を実装に適用する。
 max_steps: 13
 initial_step: front-policy-analyze
+workflow_config:
+  runtime:
+    prepare: [node]
 policies:
   repository-rules: ../../AGENTS.md
   todo-tracking: ../../task/todo/README.md

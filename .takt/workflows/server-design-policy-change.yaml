@@ -2,6 +2,9 @@ name: server-design-policy-change
 description: 依頼者が変更したAPI設計方針をレビューし、合意した方針をコードとテストに適用する。
 max_steps: 9
 initial_step: design-policy-analyze
+workflow_config:
+  runtime:
+    prepare: [gradle]
 policies:
   repository-rules: ../../AGENTS.md
   todo-tracking: ../../task/todo/README.md

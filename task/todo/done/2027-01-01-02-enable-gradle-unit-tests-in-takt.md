@@ -4,8 +4,9 @@ TAKT の US-0005 実装工程では、Gradle が起動時に権限エラーに�
 対象の単体テストを実行し、結果を確認できるようにする。
 
 ## ステータス
-- Status: Proposed
+- Status: Done
 - Updated: 2027-01-01 - 起票
+- Updated: 2027-01-02 - TAKT の API 検査で Gradle の起動と対象テストの成功を確認
 
 ## 背景
 
@@ -24,3 +25,8 @@ TAKT の US-0005 実装工程では、Gradle が起動時に権限エラーに�
 
 - Gradle が書き込めるユーザーホームと、起動に必要なソケット操作を許可する検査環境を確認する。
 - `api` で `./gradlew test --tests '*ListOwnReservationsUseCaseTest' --console=plain` を再実行する。
+
+## 検証結果
+
+TAKT の `api-check-smoke` が報告前に `api-check` を自動起動し、終了コード `0` を記録した。  
+Gradle の `:test` が実行され、今回の結果 XML で `ListOwnReservationsUseCaseTest` の8件すべてが成功したことを確認した。
